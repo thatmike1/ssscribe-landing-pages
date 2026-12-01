@@ -1,7 +1,7 @@
 import { SECTION_IDS } from "@/lib/site";
 import { Eyebrow, Section, SectionHeading } from "./primitives";
 import { Reveal } from "./reveal";
-import { INK_BORDER } from "./styles";
+import { INK_BORDER, displayFace } from "./styles";
 
 const FREE_LINES = [
     ["  20 min audio / mo", "incl."],
@@ -144,9 +144,8 @@ function Commentary() {
             <div>
                 <h3
                     style={{
-                        fontFamily: "var(--font-display)",
+                        ...displayFace,
                         fontSize: "clamp(24px, 3vw, 32px)",
-                        fontWeight: 800,
                         letterSpacing: "-0.03em",
                         lineHeight: 1,
                         margin: "0 0 12px",
@@ -169,9 +168,8 @@ function Commentary() {
             <div>
                 <h3
                     style={{
-                        fontFamily: "var(--font-display)",
+                        ...displayFace,
                         fontSize: "clamp(24px, 3vw, 32px)",
-                        fontWeight: 800,
                         letterSpacing: "-0.03em",
                         lineHeight: 1,
                         margin: "0 0 12px",

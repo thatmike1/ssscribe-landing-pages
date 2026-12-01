@@ -1,3 +1,5 @@
+import { displayFace } from "@/components/landing/styles";
+
 /**
  * the brand mark. paints the `sss` in the accent color so the hisss is part of
  * the logo itself — works for both messscribe and whatsscribe.
@@ -22,8 +24,7 @@ export function Wordmark({
     return (
         <span
             style={{
-                fontFamily: "var(--font-display)",
-                fontWeight: 800,
+                ...displayFace,
                 fontSize: size,
                 letterSpacing: "-0.045em",
                 color,

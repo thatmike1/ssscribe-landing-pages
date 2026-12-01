@@ -50,7 +50,11 @@
 }
 
 @theme inline {
-    --font-display: "Bricolage Grotesque", "Inter", sans-serif;
+    /* display = headlines and the wordmark. momo ships one weight (400), so
+     * anything set in it uses displayFace from landing/styles.ts, never 800. */
+    --font-display: "Momo Trust Display", "Bricolage Grotesque", sans-serif;
+    /* ui = everything else on the page: copy, buttons, nav, chips. */
+    --font-ui: "Bricolage Grotesque", "Inter", sans-serif;
     --font-sans: "Inter", system-ui, sans-serif;
     --font-mono: "Space Mono", ui-monospace, monospace;
 

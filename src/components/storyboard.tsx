@@ -1,5 +1,6 @@
 import { SECTION_IDS } from "@/lib/site";
 import { SnakeIcon } from "./snake";
+import { displayFace } from "./landing/styles";
 import { VoiceWaveform } from "./voice-waveform";
 
 type App = "messenger" | "whatsapp";
@@ -45,8 +46,8 @@ export function Storyboard({ app, name }: { app: App; name: string }) {
                 </div>
                 <h2
                     style={{
+                        ...displayFace,
                         fontSize: "clamp(24px, 4vw, 40px)",
-                        fontWeight: 800,
                         letterSpacing: "-0.04em",
                         margin: 0,
                         lineHeight: 1,
@@ -71,8 +72,8 @@ export function Storyboard({ app, name }: { app: App; name: string }) {
                         </span>
                         <h3
                             style={{
+                                ...displayFace,
                                 fontSize: 22,
-                                fontWeight: 800,
                                 letterSpacing: "-0.03em",
                                 margin: 0,
                             }}
@@ -178,8 +179,8 @@ export function Storyboard({ app, name }: { app: App; name: string }) {
                         </span>
                         <h3
                             style={{
+                                ...displayFace,
                                 fontSize: 22,
-                                fontWeight: 800,
                                 letterSpacing: "-0.03em",
                                 margin: 0,
                             }}
@@ -271,8 +272,8 @@ export function Storyboard({ app, name }: { app: App; name: string }) {
                         </span>
                         <h3
                             style={{
+                                ...displayFace,
                                 fontSize: 22,
-                                fontWeight: 800,
                                 letterSpacing: "-0.03em",
                                 margin: 0,
                             }}

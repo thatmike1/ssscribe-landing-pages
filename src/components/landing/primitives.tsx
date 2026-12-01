@@ -21,7 +21,7 @@ export function PageShell({ themeClass, children }: PageShellProps) {
                 background: "var(--bg)",
                 color: "var(--fg)",
                 minHeight: "100vh",
-                fontFamily: "var(--font-display)",
+                fontFamily: "var(--font-ui)",
             }}
         >
             {/* fixed canvas behind everything. the stacking wrapper below is
