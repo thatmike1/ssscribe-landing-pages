@@ -14,8 +14,17 @@ export const labelStyle: CSSProperties = {
     textTransform: "uppercase",
 };
 
+/**
+ * the display face. momo trust display ships a single weight, so the weight is
+ * pinned here: asking for 800 would get a browser-synthesised faux bold.
+ */
+export const displayFace: CSSProperties = {
+    fontFamily: "var(--font-display)",
+    fontWeight: 400,
+};
+
 export const titleTracking: CSSProperties = {
-    fontWeight: 800,
+    ...displayFace,
     letterSpacing: "-0.035em",
     lineHeight: 0.95,
 };

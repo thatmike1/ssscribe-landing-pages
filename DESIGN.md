@@ -10,21 +10,21 @@ colors:
   clean-white: "#ffffff"
 typography:
   display:
-    fontFamily: "Bricolage Grotesque, Inter, sans-serif"
+    fontFamily: "Momo Trust Display, Bricolage Grotesque, sans-serif"
     fontSize: "clamp(3rem, 8vw, 6rem)"
-    fontWeight: 800
+    fontWeight: 400
     lineHeight: 0.9
     letterSpacing: "-0.045em"
   headline:
-    fontFamily: "Bricolage Grotesque, Inter, sans-serif"
+    fontFamily: "Momo Trust Display, Bricolage Grotesque, sans-serif"
     fontSize: "clamp(2rem, 5vw, 3.5rem)"
-    fontWeight: 800
+    fontWeight: 400
     lineHeight: 0.95
     letterSpacing: "-0.035em"
   title:
-    fontFamily: "Bricolage Grotesque, Inter, sans-serif"
+    fontFamily: "Momo Trust Display, Bricolage Grotesque, sans-serif"
     fontSize: "clamp(1.25rem, 3vw, 1.75rem)"
-    fontWeight: 500
+    fontWeight: 400
     lineHeight: 1
     letterSpacing: "-0.02em"
   body:
@@ -145,22 +145,28 @@ the system, shadows, borders, and all component logic stay identical.
 
 ## 3. Typography
 
-**Display Font:** Bricolage Grotesque (with Inter fallback)
+**Display Font:** Momo Trust Display (with Bricolage Grotesque fallback)
+**UI Font:** Bricolage Grotesque (`--font-ui`, set on the page shell: copy, buttons, nav, chips)
 **Body Font:** Inter (with system-ui fallback)
 **Label Font:** Space Mono (monospace)
 
-**Character:** Bricolage Grotesque is chunky, slightly irregular, and warm. at
-weight 800 with tight tracking, it feels hand-set. paired with Space Mono for
-editorial eyebrows and Inter for readable body copy, the stack moves between
+**Character:** Momo Trust Display is wide, round and heavy even at its one
+weight. with tight tracking it gives the wordmark and the stretched-out "sss"
+their personality. Bricolage Grotesque carries the interface copy, Space Mono
+the editorial eyebrows and Inter the readable body, so the stack moves between
 bold personality and clean information delivery.
 
+Momo ships a single weight, 400. everything set in it goes through
+`displayFace` in `src/components/landing/styles.ts`, which pins the weight so
+the browser never synthesises a faux bold.
+
 ### Hierarchy
-- **Display** (800, clamp(3rem, 8vw, 6rem), line-height 0.9, -0.045em):
+- **Display** (400, clamp(3rem, 8vw, 6rem), line-height 0.9, -0.045em):
   hero headline only. one per page. the scale IS the design at this level.
-- **Headline** (800, clamp(2rem, 5vw, 3.5rem), line-height 0.95, -0.035em):
+- **Headline** (400, clamp(2rem, 5vw, 3.5rem), line-height 0.95, -0.035em):
   section headings. "try it in your language.", "47 languagesss.", "okay,
   sssold?"
-- **Title** (500, clamp(1.25rem, 3vw, 1.75rem), line-height 1, -0.02em):
+- **Title** (400, clamp(1.25rem, 3vw, 1.75rem), line-height 1, -0.02em):
   card headers, pricing tier names, storyboard step headings.
 - **Body** (400, 1.0625rem, line-height 1.55): running text, descriptions,
   feature explanations. max 65-75ch line length.
@@ -206,7 +212,7 @@ bold, confident, pill-shaped. they fill their space without apology.
 
 - **Shape:** full pill (999px radius), 1.5px ink border on all variants
 - **Primary:** messenger-blue background, white text, 14px 32px padding,
-  accent stamp shadow (4px 4px 0). font-display at ~1rem, weight 700.
+  accent stamp shadow (4px 4px 0). font-ui at ~1rem, weight 700.
 - **Hover:** background shifts to deep-midnight-ink. shadow remains.
 - **Ghost:** transparent background, ink text, ink border. same padding and
   shape. no shadow at rest.
@@ -277,8 +283,8 @@ numbered blocks reading forward / wait / read.
 
 ### Wordmark (signature)
 the `messscribe` / `whatsscribe` text with the `sss` substring painted in
-the accent color. this is the brand mark. rendered in Bricolage Grotesque at
-display weight.
+the accent color. this is the brand mark. rendered in Momo Trust Display at
+its one weight, 400.
 
 ## 6. Do's and Don'ts
 
@@ -308,8 +314,10 @@ display weight.
 - **Don't** scatter the snake mascot across sections as decoration. it earns
   each appearance.
 - **Don't** use title case or sentence case in headlines. lowercase, always.
-- **Don't** use Inter for headlines or display text. Bricolage Grotesque is
+- **Don't** use Inter for headlines or display text. Momo Trust Display is
   the lead; Inter is the body workhorse.
+- **Don't** ask Momo Trust Display for a weight above 400. it has none, and
+  the browser fakes one.
 - **Don't** use border-left or border-right greater than 1px as a colored
   accent stripe on cards, list items, or callouts.
 - **Don't** use gradient text (`background-clip: text` with gradient
