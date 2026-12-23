@@ -244,7 +244,7 @@ export function Storyboard({ app, name }: { app: App; name: string }) {
                                 letterSpacing: "0.05em",
                             }}
                         >
-                            detected · pt-BR · 99%
+                            detected · pt-BR
                         </div>
                     </div>
                     <div
@@ -349,7 +349,7 @@ export function Storyboard({ app, name }: { app: App; name: string }) {
                             lineHeight: 1.5,
                         }}
                     >
-                        clean transcript plus a tl;dr. tap to translate.
+                        clean transcript plus a tl;dr. /translate if you need it.
                     </div>
                 </div>
             </div>

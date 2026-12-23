@@ -4,7 +4,6 @@
  */
 export type TranscriptSample = {
     flag: string;
-    confidence: number;
     duration: string;
     text: string;
     tldr: string;
@@ -17,7 +16,6 @@ export type TranscriptSample = {
 export const TRANSCRIPT_SAMPLES: Record<string, TranscriptSample> = {
     Português: {
         flag: "🇧🇷",
-        confidence: 98,
         duration: "0:34",
         lang: "pt-BR",
         text: "Oi! Só pra te avisar que o voo atrasou uma hora, então vou chegar tipo nove e meia. Se quiser, janta sem mim e me guarda um prato. Te amo, até mais!",
@@ -25,7 +23,6 @@ export const TRANSCRIPT_SAMPLES: Record<string, TranscriptSample> = {
     },
     Español: {
         flag: "🇪🇸",
-        confidence: 99,
         duration: "0:22",
         lang: "es-ES",
         text: "Hola cariño, oye al final sí podemos ir a cenar el sábado con mis padres, pero habría que salir antes porque mi madre quiere pasar por la tienda primero.",
@@ -33,7 +30,6 @@ export const TRANSCRIPT_SAMPLES: Record<string, TranscriptSample> = {
     },
     हिन्दी: {
         flag: "🇮🇳",
-        confidence: 96,
         duration: "0:18",
         lang: "hi-IN",
         text: "अरे सुनो, कल की मीटिंग थोड़ी देर से शुरू होगी, करीब दस बजे। और प्लीज़ वो फाइल लेकर आना जो मैंने कल भेजी थी।",
@@ -41,7 +37,6 @@ export const TRANSCRIPT_SAMPLES: Record<string, TranscriptSample> = {
     },
     العربية: {
         flag: "🇸🇦",
-        confidence: 95,
         duration: "0:12",
         lang: "ar-SA",
         dir: "rtl",
@@ -50,7 +45,6 @@ export const TRANSCRIPT_SAMPLES: Record<string, TranscriptSample> = {
     },
     中文: {
         flag: "🇨🇳",
-        confidence: 97,
         duration: "0:15",
         lang: "zh-CN",
         text: "喂，我刚刚到机场了，但是我的行李还没出来，可能还要等二十分钟，你先去吃饭吧，不用等我。",
@@ -58,7 +52,6 @@ export const TRANSCRIPT_SAMPLES: Record<string, TranscriptSample> = {
     },
     Français: {
         flag: "🇫🇷",
-        confidence: 98,
         duration: "0:14",
         lang: "fr-FR",
         text: "Salut, dis donc, j'ai oublié de te dire que demain je peux pas te récupérer au boulot, j'ai un rendez‑vous chez le dentiste. Tu peux prendre le bus?",

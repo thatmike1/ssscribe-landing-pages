@@ -130,10 +130,7 @@ export function ChatPreview({ app = "messenger" }: { app?: "messenger" | "whatsa
                         >
                             <span>{sample.flag}</span>
                             <span>
-                                {/* bdi keeps an rtl language name from dragging the
-                                 * percentage across it in the bidi reorder. */}
-                                <bdi lang={sample.lang}>{lang}</bdi> · {sample.confidence}%
-                                confidence
+                                <bdi lang={sample.lang}>{lang}</bdi>
                             </span>
                         </div>
                         <div lang={sample.lang} dir={sample.dir ?? "auto"}>

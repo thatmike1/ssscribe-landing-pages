@@ -7,7 +7,7 @@ const PREVIEW_BULLETS = [
     "auto language detection — no setup",
     "clean text with real punctuation",
     "ai tl;dr for the 6-minute voice notes",
-    "honest confidence score on every transcript",
+    "owns up when a note was hard to hear",
 ] as const;
 
 export function LivePreviewSection({ product }: { product: ProductConfig }) {
