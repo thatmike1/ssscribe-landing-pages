@@ -1,12 +1,11 @@
 import { SECTION_IDS } from "@/lib/site";
-import { LANGUAGE_PILLS } from "@/lib/transcripts";
+import { NAMED_LANGUAGES, TOTAL_LANGUAGES } from "@/lib/transcripts";
 import { Eyebrow, Section, SectionHeading, StickerPill } from "./primitives";
 import { Reveal } from "./reveal";
 
 /**
  * full-bleed yolk band — the mid-page color beat between the dark
- * storyboard and the pale pricing section. pills sit on yellow, so the
- * accent pill swaps to ink to stay legible.
+ * storyboard and the pale pricing section.
  */
 export function LanguagesSection() {
     return (
@@ -28,23 +27,16 @@ export function LanguagesSection() {
                     yes, it hears yoursss.
                 </SectionHeading>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-                    {LANGUAGE_PILLS.map((language, index) => {
-                        const isLast = index === LANGUAGE_PILLS.length - 1;
-                        return (
-                            <StickerPill
-                                key={language}
-                                className="lang-pill"
-                                style={{
-                                    fontSize: 14,
-                                    ...(isLast
-                                        ? { background: "var(--ink)", color: "var(--accent-2)" }
-                                        : undefined),
-                                }}
-                            >
-                                {language}
-                            </StickerPill>
-                        );
-                    })}
+                    {NAMED_LANGUAGES.map((language) => (
+                        <StickerPill key={language} className="lang-pill" style={{ fontSize: 14 }}>
+                            {language}
+                        </StickerPill>
+                    ))}
+                    {/* a caption, not a pill: nothing opens, so it must not look
+                        like a "show more" button. */}
+                    <span style={{ alignSelf: "center", fontWeight: 700, padding: "0 6px" }}>
+                        + {TOTAL_LANGUAGES - NAMED_LANGUAGES.length} more
+                    </span>
                 </div>
             </Reveal>
         </Section>

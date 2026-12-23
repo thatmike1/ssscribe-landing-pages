@@ -62,7 +62,8 @@ export const TRANSCRIPT_SAMPLES: Record<string, TranscriptSample> = {
 /** the language count the landing copy quotes. single source for every claim. */
 export const TOTAL_LANGUAGES = 47;
 
-const NAMED_LANGUAGES = [
+/** the ones the languages band spells out; it derives the "+ n more" from the total. */
+export const NAMED_LANGUAGES = [
     "🇺🇸 English",
     "🇪🇸 Español",
     "🇫🇷 Français",
@@ -87,14 +88,4 @@ const NAMED_LANGUAGES = [
     "🇭🇺 Magyar",
     "🇨🇿 Čeština",
     "🇺🇦 Українська",
-];
-
-/**
- * the pill rail: every named language plus a trailing remainder derived from
- * the real total, so the rail can never add up to something other than
- * {@link TOTAL_LANGUAGES}.
- */
-export const LANGUAGE_PILLS = [
-    ...NAMED_LANGUAGES,
-    `+ ${TOTAL_LANGUAGES - NAMED_LANGUAGES.length} more`,
 ];

@@ -76,7 +76,7 @@
  * backgrounds (storyboard, footer) still span edge-to-edge.
  */
 :root {
-    --content-max: clamp(1280px, 65vw, 1480px);
+    --content-max: clamp(1280px, 68vw, 1760px);
     --pad-x: max(clamp(20px, 5vw, 48px), calc((100% - var(--content-max)) / 2));
     --pad-y-sm: clamp(28px, 5vw, 40px);
     --pad-y-md: clamp(40px, 7vw, 56px);
@@ -89,10 +89,11 @@ body {
     padding: 0;
 }
 
-/* the nav is sticky and ~86px tall, so an un-padded anchor jump lands the
- * section heading underneath it. scroll-padding-top offsets every jump. */
+/* the nav is sticky and 74-86px tall, so an un-padded anchor jump lands the
+ * section heading underneath it. the offset is the shortest nav: any more and a
+ * strip of the section above shows under it. sections bring their own padding. */
 html {
-    scroll-padding-top: 96px;
+    scroll-padding-top: 74px;
 }
 @media (prefers-reduced-motion: no-preference) {
     html {
@@ -112,6 +113,8 @@ body {
     color: var(--fg);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    /* inherited, so no paragraph on the page ends on a stranded word. */
+    text-wrap: pretty;
 }
 
 /* snake mascot motion is owned by gsap (see src/components/snake.tsx).
@@ -192,21 +195,38 @@ body {
 .story-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 10px;
-}
-@media (min-width: 768px) {
-    .story-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
-    }
+    gap: 14px;
 }
 .story-block {
-    border: 1.5px solid rgba(255, 255, 255, 0.15);
-    border-radius: 18px;
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    border-radius: 24px;
+    padding: 20px;
+    display: grid;
+    gap: 14px;
+}
+.story-panel {
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
     padding: 16px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    justify-content: center;
+    gap: 12px;
+}
+/* title, panel and caption share rows across the three blocks, so the panels
+ * match in height and the captions line up. below 900px three columns squeeze
+ * the mockups, so the blocks stack. */
+@media (min-width: 900px) {
+    .story-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: auto 1fr auto;
+        gap: 0 clamp(14px, 1.4vw, 24px);
+    }
+    .story-block {
+        grid-row: span 3;
+        grid-template-rows: subgrid;
+        row-gap: 16px;
+    }
 }
 
 /* receipt pricing: ledger + commentary side-by-side on tablet+, stacked on phones.
@@ -217,13 +237,13 @@ body {
     grid-template-columns: 1fr;
     gap: 32px;
     align-items: start;
-    max-width: 920px;
+    max-width: clamp(920px, 45vw, 1120px);
     margin: 0 auto;
 }
 @media (min-width: 720px) {
     .pricing-receipt-grid {
         grid-template-columns: minmax(320px, 480px) minmax(280px, 1fr);
-        gap: 48px;
+        gap: clamp(48px, 4vw, 88px);
         align-items: center;
     }
 }
@@ -270,13 +290,17 @@ body {
 /* the nav links point at in-page anchors, so they need to feel live on hover
  * and reachable by keyboard — without this they read as dead even with hrefs. */
 .nav-link {
-    text-underline-offset: 4px;
-    transition: color 140ms ease;
+    color: var(--ink);
+    text-decoration: underline transparent 2px;
+    text-underline-offset: 5px;
+    transition:
+        color 140ms ease,
+        text-decoration-color 140ms ease;
 }
 .nav-link:hover,
 .nav-link:focus-visible {
-    color: var(--accent);
-    text-decoration: underline;
+    color: var(--accent-strong);
+    text-decoration-color: currentColor;
 }
 .nav-link:focus-visible,
 .footer-link:focus-visible {
@@ -285,20 +309,32 @@ body {
 }
 
 .footer-link {
-    transition: color 140ms ease;
+    /* the padding is the touch target; the list has no gap of its own. */
+    display: inline-block;
+    padding: 6px 0;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: underline transparent;
+    text-underline-offset: 4px;
+    transition:
+        color 140ms ease,
+        text-decoration-color 140ms ease;
 }
 .footer-link:hover,
 .footer-link:focus-visible {
     color: #fff;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    text-decoration-color: currentColor;
+}
+@media (max-width: 640px) {
+    .footer-link {
+        padding: 12px 24px 12px 0;
+    }
 }
 
 /* swap CTA copy on tiny screens so it never overflows the nav row */
 .cta-short {
     display: none;
 }
-@media (max-width: 380px) {
+@media (max-width: 480px) {
     .cta-full {
         display: none;
     }
@@ -307,11 +343,37 @@ body {
     }
 }
 
-/* primary cta hover: messenger-blue at rest → deep ink on hover.
- * also lifts the offset stamp so the button feels pressed-and-released. */
-.cta-btn:hover,
+/* primary cta: messenger-blue at rest → deep ink on hover. a stamped one also
+ * leans halfway into its offset on hover and lands flush on it when pressed;
+ * the shadow shrinks by as much as the button moves, so the stamp stays put. */
+.cta-btn {
+    transition:
+        background 160ms ease,
+        transform 120ms ease-out,
+        box-shadow 120ms ease-out;
+}
 .cta-btn:focus-visible {
     background: var(--ink) !important;
+}
+.cta-btn:active {
+    background: var(--ink) !important;
+    transform: scale(0.97);
+}
+.cta-stamped {
+    box-shadow: 4px 4px 0 var(--accent);
+}
+@media (hover: hover) {
+    .cta-btn:hover {
+        background: var(--ink) !important;
+    }
+    .cta-stamped:hover {
+        transform: translate(2px, 2px);
+        box-shadow: 2px 2px 0 var(--accent);
+    }
+}
+.cta-stamped:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 var(--accent);
 }
 .cta-btn:focus-visible {
     outline: 2px solid var(--accent);
@@ -336,6 +398,13 @@ body {
     }
 }
 
+/* the longest cta never wraps, so the narrowest phones get smaller type. */
+@media (max-width: 359px) {
+    .cta-btn {
+        font-size: 15px !important;
+    }
+}
+
 /* language pills: bump touch target on mobile without bloating desktop.
  * deliberately no hover — these are inert spans, and the sticker-lift they
  * used to carry was the strongest hover on the page, sitting directly above
@@ -357,9 +426,15 @@ body {
         background 160ms ease,
         color 160ms ease;
 }
-.chat-lang-chip:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 3px 3px 0 var(--ink);
+@media (hover: hover) {
+    .chat-lang-chip:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 3px 3px 0 var(--ink);
+    }
+}
+.chat-lang-chip:active {
+    transform: translate(1px, 1px);
+    box-shadow: 0 0 0 var(--ink);
 }
 .chat-lang-chip:focus-visible {
     outline: 2px solid var(--accent);
@@ -372,7 +447,59 @@ body {
         transition: none;
     }
 }
+
+/* every sample shares one grid cell, so the cell is as tall as the longest and
+ * a pick never moves the page. hiding is instant and the new reply lands on
+ * top of the space the old one held. */
+.chat-stack {
+    display: grid;
+}
+.chat-reply {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    visibility: hidden;
+}
+.chat-reply[data-active] {
+    visibility: visible;
+}
+.chat-bubble {
+    max-width: 88%;
+    border-radius: 18px;
+}
+.chat-reply[data-active] .chat-bubble {
+    animation: bubble-in 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    transform-origin: 0 100%;
+}
+.chat-reply[data-active] .chat-bubble + .chat-bubble {
+    animation-delay: 140ms;
+}
+@keyframes bubble-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.96);
+    }
+}
+
+/* the voice note redraws bar by bar when the language changes. */
+.wave-draw rect {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: wave-draw 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--i) * 12ms);
+}
+@keyframes wave-draw {
+    from {
+        transform: scaleY(0.15);
+    }
+}
+
 @media (max-width: 640px) {
+    .chat-lang-chip {
+        min-height: 44px !important;
+    }
     .lang-pill {
         padding: 11px 14px;
     }
@@ -397,7 +524,7 @@ body {
     display: flex;
     width: max-content;
     gap: 0;
-    animation: marquee-scroll 28s linear infinite;
+    animation: marquee-scroll 112s linear infinite;
 }
 .marquee:hover .marquee-track {
     animation-play-state: paused;
@@ -441,6 +568,29 @@ body {
 .reveal.is-visible {
     opacity: 1;
     transform: none;
+}
+
+/* the receipt: hard drop-shadow so the offset follows the torn edge, slight
+ * tilt, and a one-time feed out of the till when its .reveal turns visible.
+ * steps(), because a till prints line by line. */
+.receipt-stamp {
+    filter: drop-shadow(7px 7px 0 var(--ink));
+    transform: rotate(-1.4deg);
+}
+.receipt-print {
+    clip-path: inset(0 0 100% 0);
+}
+.reveal.is-visible .receipt-print {
+    clip-path: none;
+    animation: receipt-print 900ms steps(14, end) backwards;
+}
+@keyframes receipt-print {
+    from {
+        clip-path: inset(0 0 100% 0);
+    }
+    to {
+        clip-path: inset(0 0 0 0);
+    }
 }
 
 /* hero snake: poke-able. the wrapper takes the click, art stays inert. */

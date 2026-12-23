@@ -1,7 +1,7 @@
 import { SECTION_IDS } from "@/lib/site";
 import { Eyebrow, Section, SectionHeading } from "./primitives";
 import { Reveal } from "./reveal";
-import { INK_BORDER, displayFace } from "./styles";
+import { displayFace } from "./styles";
 
 const FREE_LINES = [
     ["  20 min audio / mo", "incl."],
@@ -15,8 +15,13 @@ const PAID_LINES = [
     ["  warm fuzzies", "incl."],
 ] as const;
 
-const TORN_EDGE_CLIP =
-    "polygon(0 0, 100% 0, 100% calc(100% - 14px), 96% 100%, 92% calc(100% - 12px), 88% 100%, 84% calc(100% - 12px), 80% 100%, 76% calc(100% - 12px), 72% 100%, 68% calc(100% - 12px), 64% 100%, 60% calc(100% - 12px), 56% 100%, 52% calc(100% - 12px), 48% 100%, 44% calc(100% - 12px), 40% 100%, 36% calc(100% - 12px), 32% 100%, 28% calc(100% - 12px), 24% 100%, 20% calc(100% - 12px), 16% 100%, 12% calc(100% - 12px), 8% 100%, 4% calc(100% - 12px), 0 100%)";
+/** a till's saw-tooth: down, up, down across the full width, ending as it starts. */
+const TEETH = 24;
+const TORN_EDGE_CLIP = `polygon(0 0, 100% 0, ${Array.from(
+    { length: TEETH + 1 },
+    (_, i) =>
+        `${(100 - (i * 100) / TEETH).toFixed(3)}% ${i % 2 === 0 ? "calc(100% - 11px)" : "100%"}`,
+).join(", ")})`;
 
 function ReceiptRow({
     label,
@@ -50,82 +55,86 @@ function ReceiptRow({
 
 function Receipt() {
     return (
-        <div
-            style={{
-                background: "#fffdf7",
-                border: INK_BORDER,
-                padding: "28px 28px 36px",
-                fontFamily: "var(--font-mono)",
-                clipPath: TORN_EDGE_CLIP,
-            }}
-        >
+        // a css border can't follow a clip-path, so the outline is an ink sheet
+        // with the paper laid 2px inside it, both torn by the same polygon.
+        <div style={{ background: "var(--ink)", padding: 2, clipPath: TORN_EDGE_CLIP }}>
             <div
                 style={{
-                    textAlign: "center",
-                    fontSize: 13,
-                    fontWeight: 700,
-                    letterSpacing: "0.12em",
-                    textTransform: "uppercase",
-                    marginBottom: 4,
+                    background: "#fffdf7",
+                    padding: "28px clamp(20px, 6vw, 32px) 38px",
+                    fontFamily: "var(--font-mono)",
+                    clipPath: TORN_EDGE_CLIP,
                 }}
             >
-                messscribe
-            </div>
-            <div
-                style={{
-                    textAlign: "center",
-                    fontSize: 10,
-                    color: "var(--muted)",
-                    marginBottom: 16,
-                }}
-            >
-                order #2026-04 · thanks for forwarding
-            </div>
+                <div
+                    style={{
+                        textAlign: "center",
+                        fontSize: 13,
+                        fontWeight: 700,
+                        letterSpacing: "0.12em",
+                        textTransform: "uppercase",
+                        marginBottom: 4,
+                    }}
+                >
+                    messscribe
+                </div>
+                <div
+                    style={{
+                        textAlign: "center",
+                        fontSize: 11,
+                        color: "var(--muted)",
+                        marginBottom: 16,
+                    }}
+                >
+                    order #2026-04 · thanks for forwarding
+                </div>
 
-            <div style={{ borderTop: "1px dashed var(--ink)", paddingTop: 14 }}>
-                <ReceiptRow label="free" value="€0.00" />
-                {FREE_LINES.map(([l, r]) => (
-                    <ReceiptRow key={l} label={l} value={r} dim />
-                ))}
-            </div>
+                <div style={{ borderTop: "1px dashed var(--ink)", paddingTop: 14 }}>
+                    <ReceiptRow label="free" value="€0.00" />
+                    {FREE_LINES.map(([l, r]) => (
+                        <ReceiptRow key={l} label={l} value={r} dim />
+                    ))}
+                </div>
 
-            <div
-                style={{
-                    marginTop: 18,
-                    paddingTop: 14,
-                    borderTop: "1px dashed var(--ink)",
-                }}
-            >
-                <ReceiptRow label="pro" value="€4.00 / mo" big />
-                {PAID_LINES.map(([l, r]) => (
-                    <ReceiptRow key={l} label={l} value={r} dim />
-                ))}
-            </div>
+                <div
+                    style={{
+                        marginTop: 18,
+                        paddingTop: 14,
+                        borderTop: "1px dashed var(--ink)",
+                    }}
+                >
+                    <ReceiptRow label="pro" value="€4.00 / mo" big />
+                    {PAID_LINES.map(([l, r]) => (
+                        <ReceiptRow key={l} label={l} value={r} dim />
+                    ))}
+                </div>
 
-            <div
-                style={{
-                    marginTop: 18,
-                    padding: "12px 0",
-                    borderTop: "2px solid var(--ink)",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    fontSize: 18,
-                    fontWeight: 700,
-                }}
-            >
-                <span>your move</span>
-                <span style={{ color: "var(--accent)" }}>€0 — €4</span>
-            </div>
+                <div
+                    style={{
+                        marginTop: 18,
+                        padding: "12px 0",
+                        borderTop: "2px solid var(--ink)",
+                        display: "flex",
+                        justifyContent: "space-between",
+                        fontSize: 18,
+                        fontWeight: 700,
+                    }}
+                >
+                    <span>your move</span>
+                    <span style={{ color: "var(--accent)" }}>€0 — €4</span>
+                </div>
 
-            <div
-                style={{
-                    textAlign: "center",
-                    marginTop: 16,
-                    fontSize: 10,
-                    color: "var(--muted)",
-                }}
-            >
-                * cancel any time, keep the month · ssstill cooking
+                <div
+                    style={{
+                        textAlign: "center",
+                        textWrap: "balance",
+                        marginTop: 16,
+                        fontSize: 11,
+                        color: "var(--muted)",
+                    }}
+                >
+                    * cancel any time, keep the month · ssstill cooking
+                </div>
             </div>
         </div>
     );
@@ -137,15 +146,14 @@ function Commentary() {
             style={{
                 display: "flex",
                 flexDirection: "column",
-                gap: 24,
-                paddingTop: 0,
+                gap: 32,
             }}
         >
             <div>
                 <h3
                     style={{
                         ...displayFace,
-                        fontSize: "clamp(24px, 3vw, 32px)",
+                        fontSize: "clamp(26px, 3vw, 36px)",
                         letterSpacing: "-0.03em",
                         lineHeight: 1,
                         margin: "0 0 12px",
@@ -155,9 +163,9 @@ function Commentary() {
                 </h3>
                 <div
                     style={{
-                        fontSize: 15,
+                        fontSize: 17,
                         color: "var(--muted)",
-                        lineHeight: 1.55,
+                        lineHeight: 1.5,
                         fontWeight: 500,
                     }}
                 >
@@ -169,7 +177,7 @@ function Commentary() {
                 <h3
                     style={{
                         ...displayFace,
-                        fontSize: "clamp(24px, 3vw, 32px)",
+                        fontSize: "clamp(26px, 3vw, 36px)",
                         letterSpacing: "-0.03em",
                         lineHeight: 1,
                         margin: "0 0 12px",
@@ -179,9 +187,9 @@ function Commentary() {
                 </h3>
                 <div
                     style={{
-                        fontSize: 15,
+                        fontSize: 17,
                         color: "var(--muted)",
-                        lineHeight: 1.55,
+                        lineHeight: 1.5,
                         fontWeight: 500,
                     }}
                 >
@@ -208,14 +216,12 @@ export function PricingSection() {
                 <div className="pricing-receipt-grid" style={{ textAlign: "left" }}>
                     {/* drop-shadow (not box-shadow) so the hard offset follows
                         the torn clip edge instead of being clipped away.
-                        slight tilt = stamped onto the page, not aligned to it. */}
-                    <div
-                        style={{
-                            filter: "drop-shadow(7px 7px 0 var(--ink))",
-                            transform: "rotate(-1.4deg)",
-                        }}
-                    >
-                        <Receipt />
+                        slight tilt = stamped onto the page, not aligned to it.
+                        it feeds out of the till once, when it scrolls in. */}
+                    <div className="receipt-stamp">
+                        <div className="receipt-print">
+                            <Receipt />
+                        </div>
                     </div>
                     <Commentary />
                 </div>

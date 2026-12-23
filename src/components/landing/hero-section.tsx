@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { track } from "@vercel/analytics";
 import { trackCtaClick } from "@/lib/analytics";
@@ -11,7 +11,9 @@ export function HeroSection({ product }: { product: ProductConfig }) {
     const artRef = useRef<HTMLDivElement>(null);
 
     // entrance — copy stack rises in sequence, snake pops onto its sticker.
-    useEffect(() => {
+    // layout effect, so the start state is set before the first paint: a plain
+    // effect let the finished hero show for a frame and then blink out.
+    useLayoutEffect(() => {
         const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (reduceMotion) return;
         const tweens: gsap.core.Tween[] = [];
@@ -92,7 +94,7 @@ export function HeroSection({ product }: { product: ProductConfig }) {
                         style={{
                             marginTop: 26,
                             maxWidth: 540,
-                            fontSize: "clamp(16px, 2vw, 20px)",
+                            fontSize: "clamp(17px, 2vw, 22px)",
                             lineHeight: 1.45,
                             color: "var(--muted)",
                             fontWeight: 500,
@@ -149,7 +151,7 @@ export function HeroSection({ product }: { product: ProductConfig }) {
                     <div
                         style={{
                             position: "relative",
-                            width: "min(82%, 500px)",
+                            width: "min(82%, max(500px, 25vw))",
                             aspectRatio: "1",
                         }}
                     >

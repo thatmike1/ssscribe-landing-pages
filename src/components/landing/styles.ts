@@ -2,11 +2,6 @@ import type { CSSProperties } from "react";
 
 export const INK_BORDER = "1.5px solid var(--ink)";
 
-export const SHADOWS = {
-    accentStamp: "4px 4px 0 var(--accent)",
-    inkStamp: "6px 6px 0 var(--ink)",
-} as const;
-
 export const labelStyle: CSSProperties = {
     fontFamily: "var(--font-mono)",
     fontSize: 11,
@@ -29,12 +24,6 @@ export const titleTracking: CSSProperties = {
     lineHeight: 0.95,
 };
 
-export const navLinkStyle: CSSProperties = {
-    color: "var(--ink)",
-    textDecoration: "none",
-    cursor: "pointer",
-};
-
 /**
  * shared by BrandButton and BrandLink so a cta reads identically whether it
  * navigates or fires a handler. inline-flex (not the button default) keeps the
@@ -52,5 +41,4 @@ export const visuallyConsistentButton: CSSProperties = {
     fontFamily: "inherit",
     textDecoration: "none",
     whiteSpace: "nowrap",
-    transition: "background 160ms ease",
 };

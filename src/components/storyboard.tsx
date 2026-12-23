@@ -1,17 +1,67 @@
+import type { ReactNode } from "react";
 import { SECTION_IDS } from "@/lib/site";
-import { SnakeIcon } from "./snake";
+import { Eyebrow, SectionHeading } from "./landing/primitives";
+import { Reveal } from "./landing/reveal";
 import { displayFace } from "./landing/styles";
+import { SnakeIcon } from "./snake";
 import { VoiceWaveform } from "./voice-waveform";
 
 type App = "messenger" | "whatsapp";
 
-/* mockup type scales *up* as the viewport narrows: the three cards stack below 768px, so a phone
- * has width the desktop three-up layout does not. each ramp hits its legibility floor at 390px and
- * its original desktop size at 1024px, so wide viewports look unchanged. */
-const MOCK_TEXT = "clamp(9px, 12.23px - 0.315vw, 11px)"; // bubble text, chips, transcript lines
-const MOCK_META = "clamp(8px, 12.85px - 0.473vw, 11px)"; // "typing…", detected-language line
-const MOCK_LABEL = "clamp(7px, 11.85px - 0.473vw, 10px)"; // uppercase micro-eyebrows
-const MOCK_GLYPH = "clamp(7px, 10.23px - 0.315vw, 9px)"; // ▶ inside the play dot
+/* mockup type. the panels are small pictures of a chat, but they are pictures
+ * people read, so nothing in them goes under 11px at any width. */
+const MOCK_TEXT = 13; // bubble text, chips, transcript lines
+const MOCK_META = 11; // "typing…", detected-language line, micro-eyebrows
+
+/**
+ * one numbered block: title, mockup panel, caption. on desktop the three parts
+ * sit on rows shared by all three blocks (subgrid, see .story-block), so the
+ * panels are the same height and the captions start on the same line.
+ */
+function Step({
+    index,
+    title,
+    caption,
+    children,
+}: {
+    index: number;
+    title: string;
+    caption: string;
+    children: ReactNode;
+}) {
+    return (
+        <Reveal className="story-block" delay={(index - 1) * 90}>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
+                <span
+                    style={{
+                        fontFamily: "var(--font-mono)",
+                        fontSize: 13,
+                        color: "var(--accent)",
+                        fontWeight: 700,
+                        letterSpacing: "0.06em",
+                    }}
+                >
+                    0{index}
+                </span>
+                <h3
+                    style={{
+                        ...displayFace,
+                        fontSize: 26,
+                        letterSpacing: "-0.03em",
+                        lineHeight: 1.1,
+                        margin: 0,
+                    }}
+                >
+                    {title}
+                </h3>
+            </div>
+            <div className="story-panel">{children}</div>
+            <div style={{ fontSize: 15, color: "rgba(255,255,255,0.72)", lineHeight: 1.5 }}>
+                {caption}
+            </div>
+        </Reveal>
+    );
+}
 
 export function Storyboard({ app, name }: { app: App; name: string }) {
     const isWA = app === "whatsapp";
@@ -23,336 +73,198 @@ export function Storyboard({ app, name }: { app: App; name: string }) {
     return (
         <section
             id={SECTION_IDS.howItWorks}
+            aria-label="how it works"
             style={{
-                padding: "var(--pad-y-sm) var(--pad-x)",
+                padding: "var(--pad-y-md) var(--pad-x)",
                 background: "var(--ink)",
                 color: "var(--bg)",
                 position: "relative",
                 overflow: "hidden",
             }}
         >
-            <div style={{ marginBottom: "clamp(16px, 3vw, 28px)" }}>
-                <div
-                    style={{
-                        fontFamily: "var(--font-mono)",
-                        fontSize: 11,
-                        letterSpacing: "0.06em",
-                        textTransform: "uppercase",
-                        color: "var(--accent)",
-                        marginBottom: 8,
-                    }}
-                >
-                    how it worksss · 8 seconds
-                </div>
-                <h2
-                    style={{
-                        ...displayFace,
-                        fontSize: "clamp(24px, 4vw, 40px)",
-                        letterSpacing: "-0.04em",
-                        margin: 0,
-                        lineHeight: 1,
-                    }}
-                >
-                    forward. wait. <span style={{ color: "var(--accent)" }}>read.</span>
-                </h2>
-            </div>
+            <Eyebrow tone="accent">how it worksss · 8 seconds</Eyebrow>
+            <SectionHeading style={{ marginBottom: "clamp(20px, 3vw, 32px)" }}>
+                forward. wait. <span style={{ color: "var(--accent)" }}>read.</span>
+            </SectionHeading>
             <div className="story-grid">
-                <div className="story-block">
-                    <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+                <Step
+                    index={1}
+                    title="forward"
+                    caption={`long-press any voice note, hit forward, pick ${name}.`}
+                >
+                    <div
+                        style={{
+                            alignSelf: "flex-end",
+                            background: userBubble,
+                            color: userText,
+                            borderRadius: 18,
+                            padding: "10px 14px",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 10,
+                            fontSize: MOCK_TEXT,
+                        }}
+                    >
                         <span
                             style={{
-                                fontFamily: "var(--font-mono)",
-                                fontSize: 11,
-                                color: "var(--accent)",
-                                fontWeight: 700,
-                                letterSpacing: "0.06em",
-                            }}
-                        >
-                            01
-                        </span>
-                        <h3
-                            style={{
-                                ...displayFace,
-                                fontSize: 22,
-                                letterSpacing: "-0.03em",
-                                margin: 0,
-                            }}
-                        >
-                            forward
-                        </h3>
-                    </div>
-                    <div
-                        style={{
-                            background: "rgba(255,255,255,0.06)",
-                            borderRadius: 12,
-                            padding: "10px",
-                            display: "flex",
-                            flexDirection: "column",
-                            gap: 6,
-                        }}
-                    >
-                        <div style={{ alignSelf: "flex-end", maxWidth: "85%" }}>
-                            <div
-                                style={{
-                                    background: userBubble,
-                                    color: userText,
-                                    borderRadius: 12,
-                                    padding: "6px 8px",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: 5,
-                                    fontSize: MOCK_TEXT,
-                                }}
-                            >
-                                <span
-                                    style={{
-                                        width: 14,
-                                        height: 14,
-                                        borderRadius: 999,
-                                        background: isWA
-                                            ? "rgba(0,0,0,0.1)"
-                                            : "rgba(255,255,255,0.25)",
-                                        display: "inline-flex",
-                                        alignItems: "center",
-                                        justifyContent: "center",
-                                        fontSize: MOCK_GLYPH,
-                                    }}
-                                >
-                                    ▶
-                                </span>
-                                <VoiceWaveform width={45} height={8} bars={10} color={waveColor} />
-                                <span>0:34</span>
-                            </div>
-                        </div>
-                        <div
-                            style={{
-                                display: "flex",
-                                gap: 4,
-                                fontSize: MOCK_TEXT,
-                                fontWeight: 600,
-                            }}
-                        >
-                            <span
-                                style={{
-                                    background: "var(--accent)",
-                                    color: "var(--ink)",
-                                    borderRadius: 6,
-                                    padding: "3px 8px",
-                                }}
-                            >
-                                forward →
-                            </span>
-                            <span
-                                style={{
-                                    background: "rgba(255,255,255,0.1)",
-                                    color: "rgba(255,255,255,0.7)",
-                                    borderRadius: 6,
-                                    padding: "3px 8px",
-                                }}
-                            >
-                                reply
-                            </span>
-                        </div>
-                    </div>
-                    <div
-                        style={{
-                            fontSize: 13,
-                            color: "rgba(255,255,255,0.65)",
-                            lineHeight: 1.5,
-                        }}
-                    >
-                        long-press any voice note, hit forward, pick {name}.
-                    </div>
-                </div>
-                <div className="story-block">
-                    <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-                        <span
-                            style={{
-                                fontFamily: "var(--font-mono)",
-                                fontSize: 11,
-                                color: "var(--accent)",
-                                fontWeight: 700,
-                                letterSpacing: "0.06em",
-                            }}
-                        >
-                            02
-                        </span>
-                        <h3
-                            style={{
-                                ...displayFace,
-                                fontSize: 22,
-                                letterSpacing: "-0.03em",
-                                margin: 0,
-                            }}
-                        >
-                            wait
-                        </h3>
-                    </div>
-                    <div
-                        style={{
-                            background: "rgba(255,255,255,0.06)",
-                            borderRadius: 12,
-                            padding: "10px",
-                            display: "flex",
-                            flexDirection: "column",
-                            gap: 6,
-                        }}
-                    >
-                        <div
-                            style={{
-                                display: "flex",
+                                width: 26,
+                                height: 26,
+                                borderRadius: 999,
+                                background: isWA ? "rgba(0,0,0,0.1)" : "rgba(255,255,255,0.25)",
+                                display: "inline-flex",
                                 alignItems: "center",
-                                gap: 6,
-                                paddingBottom: 5,
-                                borderBottom: "1px solid rgba(255,255,255,0.08)",
+                                justifyContent: "center",
+                                fontSize: 11,
                             }}
                         >
-                            <SnakeIcon size={18} variant={variant} />
-                            <span style={{ fontSize: MOCK_TEXT, fontWeight: 700, color: "#fff" }}>
-                                {name}
-                            </span>
-                            <span
-                                style={{
-                                    marginLeft: "auto",
-                                    fontSize: MOCK_META,
-                                    color: "rgba(255,255,255,0.6)",
-                                    fontFamily: "var(--font-mono)",
-                                }}
-                            >
-                                typing…
-                            </span>
-                        </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                            {[0, 0.15, 0.3].map((d) => (
-                                <span
-                                    key={d}
-                                    style={{
-                                        width: 5,
-                                        height: 5,
-                                        borderRadius: 999,
-                                        background: "var(--accent)",
-                                        animation: `typing-dot 1.2s ease-in-out ${d}s infinite`,
-                                    }}
-                                />
-                            ))}
-                        </div>
-                        <div
-                            style={{
-                                fontFamily: "var(--font-mono)",
-                                fontSize: MOCK_META,
-                                color: "var(--accent)",
-                                letterSpacing: "0.05em",
-                            }}
-                        >
-                            detected · pt-BR
-                        </div>
+                            ▶
+                        </span>
+                        <VoiceWaveform width={96} height={18} bars={16} color={waveColor} />
+                        <span>0:34</span>
                     </div>
                     <div
                         style={{
-                            fontSize: 13,
-                            color: "rgba(255,255,255,0.65)",
-                            lineHeight: 1.5,
+                            alignSelf: "flex-end",
+                            display: "flex",
+                            gap: 6,
+                            fontSize: MOCK_TEXT,
+                            fontWeight: 600,
                         }}
                     >
-                        auto-detects 47+ languages. about 3 seconds.
-                    </div>
-                </div>
-                <div className="story-block">
-                    <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
                         <span
                             style={{
-                                fontFamily: "var(--font-mono)",
-                                fontSize: 11,
-                                color: "var(--accent)",
-                                fontWeight: 700,
-                                letterSpacing: "0.06em",
+                                background: "rgba(255,255,255,0.1)",
+                                color: "rgba(255,255,255,0.7)",
+                                borderRadius: 999,
+                                padding: "6px 14px",
                             }}
                         >
-                            03
+                            reply
                         </span>
-                        <h3
+                        <span
                             style={{
-                                ...displayFace,
-                                fontSize: 22,
-                                letterSpacing: "-0.03em",
-                                margin: 0,
-                            }}
-                        >
-                            read
-                        </h3>
-                    </div>
-                    <div
-                        style={{
-                            background: "rgba(255,255,255,0.06)",
-                            borderRadius: 12,
-                            padding: "10px",
-                            display: "flex",
-                            flexDirection: "column",
-                            gap: 5,
-                        }}
-                    >
-                        <div
-                            style={{
-                                background: "rgba(255,255,255,0.9)",
-                                borderRadius: 10,
-                                padding: "8px 9px",
-                                fontSize: MOCK_TEXT,
-                                color: "#1a1a1a",
-                                lineHeight: 1.4,
-                            }}
-                        >
-                            <div
-                                style={{
-                                    fontSize: MOCK_LABEL,
-                                    fontWeight: 800,
-                                    color: "var(--ink)",
-                                    letterSpacing: "0.06em",
-                                    textTransform: "uppercase",
-                                    marginBottom: 2,
-                                }}
-                            >
-                                🇧🇷 Português
-                            </div>
-                            <div>oi! só pra te avisar que o voo atrasou uma hora…</div>
-                        </div>
-                        <div
-                            style={{
-                                background: "var(--accent)",
-                                borderRadius: 10,
-                                padding: "8px 9px",
-                                fontSize: MOCK_TEXT,
+                                background: "var(--accent-2)",
                                 color: "var(--ink)",
-                                lineHeight: 1.35,
-                                border: "1.5px solid var(--ink)",
+                                borderRadius: 999,
+                                padding: "6px 14px",
                             }}
                         >
-                            <div
-                                style={{
-                                    fontSize: MOCK_LABEL,
-                                    fontWeight: 800,
-                                    letterSpacing: "0.08em",
-                                    textTransform: "uppercase",
-                                    marginBottom: 2,
-                                }}
-                            >
-                                tl;dr
-                            </div>
-                            <div style={{ fontWeight: 600 }}>
-                                flight delayed an hour — arriving ~9:30.
-                            </div>
-                        </div>
+                            forward →
+                        </span>
+                    </div>
+                </Step>
+
+                <Step index={2} title="wait" caption="auto-detects the language. about 3 seconds.">
+                    <div
+                        style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 10,
+                            paddingBottom: 12,
+                            borderBottom: "1px solid rgba(255,255,255,0.12)",
+                        }}
+                    >
+                        <SnakeIcon size={30} variant={variant} />
+                        <span style={{ fontSize: 14, fontWeight: 700, color: "#fff" }}>{name}</span>
+                        <span
+                            style={{
+                                marginLeft: "auto",
+                                fontSize: MOCK_META,
+                                color: "rgba(255,255,255,0.65)",
+                                fontFamily: "var(--font-mono)",
+                            }}
+                        >
+                            typing…
+                        </span>
                     </div>
                     <div
                         style={{
-                            fontSize: 13,
-                            color: "rgba(255,255,255,0.65)",
-                            lineHeight: 1.5,
+                            alignSelf: "flex-start",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 6,
+                            background: "rgba(255,255,255,0.1)",
+                            borderRadius: 999,
+                            padding: "13px 16px",
                         }}
                     >
-                        clean transcript plus a tl;dr. /translate if you need it.
+                        {[0, 0.15, 0.3].map((d) => (
+                            <span
+                                key={d}
+                                style={{
+                                    width: 8,
+                                    height: 8,
+                                    borderRadius: 999,
+                                    background: "var(--accent)",
+                                    animation: `typing-dot 1.2s ease-in-out ${d}s infinite`,
+                                }}
+                            />
+                        ))}
                     </div>
-                </div>
+                    <div
+                        style={{
+                            fontFamily: "var(--font-mono)",
+                            fontSize: MOCK_META,
+                            color: "var(--accent)",
+                            letterSpacing: "0.05em",
+                        }}
+                    >
+                        detected · pt-BR
+                    </div>
+                </Step>
+
+                <Step
+                    index={3}
+                    title="read"
+                    caption="clean transcript plus a tl;dr. /translate if you need it."
+                >
+                    <MockReply background="#fff" label="🇧🇷 Português">
+                        oi! só pra te avisar que o voo atrasou uma hora…
+                    </MockReply>
+                    <MockReply background="var(--accent)" label="tl;dr" bold>
+                        flight delayed an hour — arriving ~9:30.
+                    </MockReply>
+                </Step>
             </div>
         </section>
+    );
+}
+
+function MockReply({
+    background,
+    label,
+    bold = false,
+    children,
+}: {
+    background: string;
+    label: string;
+    bold?: boolean;
+    children: ReactNode;
+}) {
+    return (
+        <div
+            style={{
+                background,
+                borderRadius: 14,
+                padding: "10px 14px",
+                fontSize: MOCK_TEXT,
+                fontWeight: bold ? 600 : 500,
+                color: "var(--ink)",
+                lineHeight: 1.4,
+            }}
+        >
+            <div
+                style={{
+                    fontSize: MOCK_META,
+                    fontWeight: 800,
+                    letterSpacing: "0.06em",
+                    textTransform: "uppercase",
+                    marginBottom: 2,
+                }}
+            >
+                {label}
+            </div>
+            {children}
+        </div>
     );
 }

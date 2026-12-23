@@ -12,6 +12,10 @@ export const SITE_URL = "https://www.ssscribe.app";
 /** public repo. the landing doubles as a portfolio piece, so the source is a destination. */
 export const SOURCE_URL = "https://github.com/thatmike1/ssscribe-landing-pages";
 
+/** the bot serves its own legal pages, next to the billing they describe. */
+export const TERMS_URL = "https://bot.ssscribe.app/terms";
+export const PRIVACY_URL = "https://bot.ssscribe.app/privacy";
+
 export const CONTACT_EMAIL = "misa.psencik@gmail.com";
 export const CONTACT_URL = `mailto:${CONTACT_EMAIL}`;
 

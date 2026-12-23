@@ -1,6 +1,6 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, CSSProperties, ReactNode } from "react";
 import { DotGridBackground } from "./dot-grid-background";
-import { INK_BORDER, SHADOWS, labelStyle, titleTracking, visuallyConsistentButton } from "./styles";
+import { INK_BORDER, labelStyle, titleTracking, visuallyConsistentButton } from "./styles";
 
 type PageShellProps = {
     themeClass: string;
@@ -92,8 +92,8 @@ export function SectionHeading({
     style?: CSSProperties;
 }) {
     const fontSize = {
-        hero: "clamp(48px, 8vw, 96px)",
-        section: "clamp(32px, 5vw, 56px)",
+        hero: "clamp(48px, 8vw, max(96px, 5vw))",
+        section: "clamp(32px, 5vw, max(56px, 2.8vw))",
         compact: "clamp(24px, 4vw, 40px)",
         cta: "clamp(40px, 7vw, 72px)",
     }[size];
@@ -149,17 +149,20 @@ function brandSurface({
     const fontSize = { nav: 14, default: variant === "ghost" ? 15 : 17, large: 18 }[size];
 
     return {
-        className: [variant === "primary" ? "cta-btn" : "ghost-btn", className]
+        className: [
+            variant === "primary" ? "cta-btn" : "ghost-btn",
+            stamp === "accent" ? "cta-stamped" : undefined,
+            className,
+        ]
             .filter(Boolean)
             .join(" "),
         style: {
             ...visuallyConsistentButton,
-            background: variant === "primary" ? "var(--accent)" : "transparent",
+            background: variant === "primary" ? "var(--accent-strong)" : "transparent",
             color: variant === "primary" ? "#fff" : "var(--ink)",
             fontWeight: variant === "primary" ? 700 : 600,
             padding,
             fontSize,
-            boxShadow: stamp === "accent" ? SHADOWS.accentStamp : undefined,
             ...style,
         } satisfies CSSProperties,
     };

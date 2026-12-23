@@ -1,20 +1,21 @@
 import { analyticsEnabled } from "@/lib/analytics";
-import { CONTACT_URL, SECTION_LINKS, SOURCE_URL } from "@/lib/site";
+import { CONTACT_URL, PRIVACY_URL, SECTION_LINKS, SOURCE_URL, TERMS_URL } from "@/lib/site";
 import { BrandLockup } from "./brand-lockup";
 import { labelStyle } from "./styles";
 import type { ProductConfig } from "./types";
 
 /**
- * every entry here resolves. the earlier list also named a changelog, privacy
- * and terms pages, and two unbuilt sibling products — none of which exist, so
- * they were cut rather than left as text that looks like a link and isn't. the
- * privacy line under the lockup is plain text for the same reason.
+ * every entry here resolves. an earlier list also named a changelog and two
+ * unbuilt sibling products, which were cut rather than left as text that looks
+ * like a link and isn't.
  */
 const FOOTER_COLUMNS = [
     { heading: "product", links: SECTION_LINKS },
     {
         heading: "the rest",
         links: [
+            { label: "terms", href: TERMS_URL },
+            { label: "privacy", href: PRIVACY_URL },
             { label: "source on github", href: SOURCE_URL },
             { label: "contact", href: CONTACT_URL },
         ],
@@ -58,8 +59,8 @@ export function SiteFooter({ product }: { product: ProductConfig }) {
                         voice notes, readable. made by one person who got too many of them.
                     </div>
                     {/*
-                     * the site's whole privacy story, since there is no privacy page to
-                     * link. gated on the same key as the analytics themselves — a build
+                     * the site's own analytics, as opposed to the bot's data, which the
+                     * linked privacy page covers. gated on the same key as the analytics themselves — a build
                      * without one collects nothing, so it must not say otherwise.
                      */}
                     {analyticsEnabled && (
@@ -83,9 +84,9 @@ export function SiteFooter({ product }: { product: ProductConfig }) {
                         <h3
                             style={{
                                 ...labelStyle,
-                                fontSize: 10,
+                                fontSize: 11,
                                 color: "var(--accent)",
-                                margin: "0 0 12px",
+                                margin: "0 0 8px",
                             }}
                         >
                             {heading}
@@ -97,7 +98,6 @@ export function SiteFooter({ product }: { product: ProductConfig }) {
                                 margin: 0,
                                 display: "flex",
                                 flexDirection: "column",
-                                gap: 8,
                             }}
                         >
                             {links.map(({ label, href }) => {
@@ -111,10 +111,8 @@ export function SiteFooter({ product }: { product: ProductConfig }) {
                                                 ? { target: "_blank", rel: "noopener noreferrer" }
                                                 : null)}
                                             style={{
-                                                fontSize: 13,
-                                                color: "rgba(255,255,255,0.8)",
+                                                fontSize: 14,
                                                 fontWeight: 500,
-                                                textDecoration: "none",
                                             }}
                                         >
                                             {label}

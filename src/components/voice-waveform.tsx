@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 /**
  * little audio waveform inside voice-message bubbles. fixed pseudo-random bar
  * heights so it reads as "audio" without animating; sized via width/height
@@ -10,11 +12,13 @@ export function VoiceWaveform({
     height = 20,
     color = "white",
     bars = 20,
+    className,
 }: {
     width?: number;
     height?: number;
     color?: string;
     bars?: number;
+    className?: string;
 }) {
     const slice = HEIGHTS.slice(0, bars);
     const step = width / bars;
@@ -22,7 +26,13 @@ export function VoiceWaveform({
     const scale = height / 20;
     const cy = height / 2;
     return (
-        <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height}>
+        <svg
+            viewBox={`0 0 ${width} ${height}`}
+            width={width}
+            height={height}
+            className={className}
+            aria-hidden
+        >
             {slice.map((h, i) => {
                 const scaledH = h * scale;
                 return (
@@ -34,6 +44,7 @@ export function VoiceWaveform({
                         height={scaledH}
                         fill={color}
                         rx={barW / 2}
+                        style={{ "--i": i } as CSSProperties}
                     />
                 );
             })}

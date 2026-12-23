@@ -6,7 +6,8 @@ colors:
   deep-midnight-ink: "#0a1840"
   messenger-blue: "#3b82f6"
   yolk-yellow: "#ffdc5e"
-  dusty-slate: "#5d6f9e"
+  messenger-blue-strong: "#2563eb"
+  dusty-slate: "#55679b"
   clean-white: "#ffffff"
 typography:
   display:
@@ -50,7 +51,7 @@ spacing:
   pad-y-lg: "clamp(56px, 10vw, 88px)"
 components:
   button-primary:
-    backgroundColor: "{colors.messenger-blue}"
+    backgroundColor: "{colors.messenger-blue-strong}"
     textColor: "{colors.clean-white}"
     rounded: "{rounded.pill}"
     padding: "14px 32px"
@@ -113,9 +114,12 @@ palette is restrained in count but committed in usage: messenger-blue carries
 cta weight, yolk-yellow punctuates moments.
 
 ### Primary
-- **Messenger Blue** (#3b82f6): the accent that earns its role. cta buttons,
-  the `sss` in the wordmark, storyboard step numbers, eyebrow text on the dark
+- **Messenger Blue** (#3b82f6): the accent that earns its role. the `sss` in the wordmark, storyboard step numbers, eyebrow text on the dark
   band. never used as a background fill for large surfaces.
+
+- **Messenger Blue, strong** (#2563eb, `--accent-strong`): solid fills that
+  carry white text, so the cta buttons. plain messenger blue only reaches
+  3.68:1 under white.
 
 ### Secondary
 - **Yolk Yellow** (#ffdc5e): warmth and punctuation. badge backgrounds, hover
@@ -128,7 +132,7 @@ cta weight, yolk-yellow punctuates moments.
   for separation.
 - **Deep Midnight Ink** (#0a1840): text, borders, and the dark storyboard band.
   doubles as `--ink` and `--fg`. the darkest value in the system.
-- **Dusty Slate** (#5d6f9e): muted secondary text, timestamps, supporting copy.
+- **Dusty Slate** (#55679b): muted secondary text, timestamps, supporting copy.
   blue-shifted to stay in the same family as the ink.
 - **Clean White** (#ffffff): card surfaces and pill fills. always bordered with
   ink; never floating.
@@ -175,6 +179,10 @@ the browser never synthesises a faux bold.
   monospace metadata. the editorial voice of the zine.
 
 ### Named Rules
+**The Wide Screen Rule.** past ~1900px the hero, headlines and mascot keep
+growing with the viewport, and the content band goes up to 1760px, so a big
+monitor gets a bigger page instead of wider margins.
+
 **The Lowercase Rule.** all display and headline text is lowercase. no
 title case, no sentence case, no all-caps display. the brand whispers; the
 type size does the shouting.
@@ -211,9 +219,12 @@ use a border, not a third shadow variant.
 bold, confident, pill-shaped. they fill their space without apology.
 
 - **Shape:** full pill (999px radius), 1.5px ink border on all variants
-- **Primary:** messenger-blue background, white text, 14px 32px padding,
+- **Primary:** strong messenger-blue background, white text, 14px 32px padding,
   accent stamp shadow (4px 4px 0). font-ui at ~1rem, weight 700.
-- **Hover:** background shifts to deep-midnight-ink. shadow remains.
+- **Hover:** background shifts to deep-midnight-ink and a stamped button leans
+  2px into its shadow.
+- **Press:** a stamped button lands flush on its shadow (4px, shadow gone). the
+  shadow shrinks by as much as the button moves, so the stamp stays put.
 - **Ghost:** transparent background, ink text, ink border. same padding and
   shape. no shadow at rest.
 - **Ghost Hover:** frosty-blue-wash background fill.
@@ -223,7 +234,9 @@ the zine's stickers. language pills, feature tags, the "live preview" badge.
 
 - **Style:** clean-white background, ink text, 1.5px ink border, full pill
   radius. padding 6px 16px. body-weight text with flag emoji where applicable.
-- **State:** no selected/unselected toggle. pills are display-only labels.
+- **State:** pills are display-only labels and never move. the flag chips in the
+  live preview are the exception, because they are buttons: selected is ink with
+  white text, hover lifts, press pushes back down.
 - **Badge variant:** messenger-blue background, white text, used for the hero
   "live preview" eyebrow.
 
@@ -246,12 +259,14 @@ stamped onto the page, with editorial commentary set beside it.
 - **Paper:** warm off-white (#fffdf7) against the page ground, 1.5px ink
   border, everything set in Space Mono. it should read as a thing that came
   out of a till, not a plan comparison.
-- **Torn edge:** a `clip-path` polygon chews the bottom edge into a rough
-  tear. because clipping would eat a `box-shadow`, the ink stamp is applied
+- **Torn edge:** a `clip-path` polygon cuts the bottom edge into a saw-tooth.
+  the outline is an ink sheet with the paper laid 2px inside it, both cut by the
+  same polygon, since a border can't follow a clip. because clipping would eat a `box-shadow`, the ink stamp is applied
   as `drop-shadow(7px 7px 0 var(--ink))` on a wrapper, so the hard offset
   follows the tear.
 - **Tilt:** ~1.4deg rotation on the same wrapper. stamped onto the page, not
   aligned to it.
+- **Motion:** it feeds out of the till once, in steps, when it scrolls in.
 - **Rows:** label left, value right, separated by dashed hairlines. free tier
   and paid tier are two blocks on one slip; the total line is the only place
   accent color appears.
@@ -276,10 +291,11 @@ numbered blocks reading forward / wait / read.
   12px radius, holding a miniature of the actual chat moment — a voice-note
   bubble, a typing indicator with the language-detection line, a transcript
   plus tl;dr pair. no device chrome; the panel is the stage.
-- **Type ramp:** mockup text scales *up* as the viewport narrows, since the
-  blocks stack below 768px and a phone gives each one more width than the
-  desktop three-up layout does.
-- **Caption:** one line of muted body copy under each panel.
+- **Type:** mockup text is 13px with 11px labels at every width. nothing goes
+  under 11px.
+- **Alignment:** three-up from 900px, where title, panel and caption share rows
+  across the blocks (subgrid): equal panels, captions on one line.
+- **Caption:** a line of muted body copy under each panel.
 
 ### Wordmark (signature)
 the `messscribe` / `whatsscribe` text with the `sss` substring painted in

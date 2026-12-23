@@ -1,18 +1,17 @@
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { TRANSCRIPT_SAMPLES } from "@/lib/transcripts";
 import { INK_BORDER } from "./landing/styles";
 import { SnakeIcon } from "./snake";
 import { VoiceWaveform } from "./voice-waveform";
 
 /**
- * hover and focus states for the language chips. these need real css pseudo
- * classes — :focus-visible has no react equivalent — and src/index.css is
- * owned elsewhere, so the rules ride along with the component.
- */
-/**
- * the live preview card. clicking a language pill swaps the transcript and
- * tl;dr in place — same conversation shape, different content. messenger
- * theme uses the blue user-bubble; whatsscribe (later) flips to green.
+ * the live preview card. clicking a language pill replays the conversation in
+ * that language: the waveform redraws, then the transcript and the tl;dr land
+ * one after the other. every sample is laid out at once in the same grid cell
+ * (see .chat-stack), so the card is always as tall as its longest one and
+ * picking a language never moves the page. messenger theme uses the blue
+ * user-bubble; whatsscribe (later) flips to green.
  */
 export function ChatPreview({ app = "messenger" }: { app?: "messenger" | "whatsapp" }) {
     const [lang, setLang] = useState<string>("Português");
@@ -62,7 +61,7 @@ export function ChatPreview({ app = "messenger" }: { app?: "messenger" | "whatsa
             <div style={{ alignSelf: "flex-end", maxWidth: "78%" }}>
                 <div
                     style={{
-                        fontSize: 10,
+                        fontSize: 11,
                         color: "#65676b",
                         textAlign: "right",
                         marginBottom: 4,
@@ -89,6 +88,7 @@ export function ChatPreview({ app = "messenger" }: { app?: "messenger" | "whatsa
                             height: 28,
                             borderRadius: 999,
                             background: isWA ? "rgba(0,0,0,0.1)" : "rgba(255,255,255,0.2)",
+                            flexShrink: 0,
                             display: "inline-flex",
                             alignItems: "center",
                             justifyContent: "center",
@@ -97,74 +97,56 @@ export function ChatPreview({ app = "messenger" }: { app?: "messenger" | "whatsa
                     >
                         ▶
                     </span>
-                    <VoiceWaveform width={120} height={20} color={isWA ? "#666" : "white"} />
+                    {/* keyed so a new pick remounts it and the bars redraw. */}
+                    <VoiceWaveform
+                        key={lang}
+                        width={120}
+                        height={20}
+                        color={isWA ? "#666" : "white"}
+                        className="wave-draw"
+                    />
                     <span style={{ fontSize: 11 }}>{sample.duration}</span>
                 </div>
             </div>
 
-            {/* the two bubbles that swap when a chip is picked, announced as one unit. */}
-            <div aria-live="polite" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                <div style={{ alignSelf: "flex-start", maxWidth: "88%" }}>
-                    <div
-                        style={{
-                            background: "#fff",
-                            borderRadius: 18,
-                            padding: "12px 14px",
-                            fontSize: 13.5,
-                            color: "#1a1a1a",
-                            lineHeight: 1.5,
-                        }}
-                    >
+            {/* announced as one unit when a chip is picked; the idle samples are
+                visibility:hidden, so they hold the height and say nothing. */}
+            <div className="chat-stack" aria-live="polite">
+                {Object.entries(TRANSCRIPT_SAMPLES).map(([name, s]) => (
+                    <div key={name} className="chat-reply" data-active={name === lang || undefined}>
                         <div
+                            className="chat-bubble"
                             style={{
-                                fontSize: 10,
-                                fontWeight: 700,
+                                background: "#fff",
+                                padding: "12px 14px",
+                                fontSize: 14,
+                                color: "#1a1a1a",
+                                lineHeight: 1.5,
+                            }}
+                        >
+                            <BubbleLabel>
+                                {s.flag} <bdi lang={s.lang}>{name}</bdi>
+                            </BubbleLabel>
+                            <div lang={s.lang} dir={s.dir ?? "auto"}>
+                                {s.text}
+                            </div>
+                        </div>
+                        <div
+                            className="chat-bubble"
+                            style={{
+                                background: "var(--accent)",
+                                padding: "12px 14px",
+                                border: INK_BORDER,
+                                fontSize: 14,
                                 color: "var(--ink)",
-                                letterSpacing: "0.06em",
-                                textTransform: "uppercase",
-                                marginBottom: 6,
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 6,
+                                lineHeight: 1.45,
                             }}
                         >
-                            <span>{sample.flag}</span>
-                            <span>
-                                <bdi lang={sample.lang}>{lang}</bdi>
-                            </span>
-                        </div>
-                        <div lang={sample.lang} dir={sample.dir ?? "auto"}>
-                            {sample.text}
+                            <BubbleLabel>tl;dr</BubbleLabel>
+                            <div style={{ fontWeight: 500 }}>{s.tldr}</div>
                         </div>
                     </div>
-                </div>
-
-                <div style={{ alignSelf: "flex-start", maxWidth: "88%" }}>
-                    <div
-                        style={{
-                            background: "var(--accent)",
-                            borderRadius: 18,
-                            padding: "12px 14px",
-                            border: INK_BORDER,
-                            fontSize: 13,
-                            color: "var(--ink)",
-                            lineHeight: 1.45,
-                        }}
-                    >
-                        <div
-                            style={{
-                                fontSize: 10,
-                                fontWeight: 800,
-                                letterSpacing: "0.08em",
-                                textTransform: "uppercase",
-                                marginBottom: 4,
-                            }}
-                        >
-                            tl;dr
-                        </div>
-                        <div style={{ fontWeight: 500 }}>{sample.tldr}</div>
-                    </div>
-                </div>
+                ))}
             </div>
 
             <div
@@ -176,7 +158,7 @@ export function ChatPreview({ app = "messenger" }: { app?: "messenger" | "whatsa
             >
                 <div
                     style={{
-                        fontSize: 10,
+                        fontSize: 11,
                         color: "#65676b",
                         marginBottom: 8,
                         letterSpacing: "0.06em",
@@ -202,6 +184,7 @@ export function ChatPreview({ app = "messenger" }: { app?: "messenger" | "whatsa
                                     border: INK_BORDER,
                                     borderRadius: 999,
                                     padding: "8px 13px",
+                                    minHeight: 40,
                                     fontSize: 12.5,
                                     fontWeight: 600,
                                     cursor: "pointer",
@@ -215,6 +198,23 @@ export function ChatPreview({ app = "messenger" }: { app?: "messenger" | "whatsa
                     })}
                 </div>
             </div>
+        </div>
+    );
+}
+
+function BubbleLabel({ children }: { children: ReactNode }) {
+    return (
+        <div
+            style={{
+                fontSize: 11,
+                fontWeight: 700,
+                color: "var(--ink)",
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+                marginBottom: 4,
+            }}
+        >
+            {children}
         </div>
     );
 }

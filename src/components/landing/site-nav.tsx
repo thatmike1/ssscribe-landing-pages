@@ -3,7 +3,6 @@ import { trackCtaClick } from "@/lib/analytics";
 import { SECTION_LINKS } from "@/lib/site";
 import { BrandLockup } from "./brand-lockup";
 import { BrandLink } from "./primitives";
-import { navLinkStyle } from "./styles";
 import type { ProductConfig } from "./types";
 
 export function SiteNav({ product }: { product: ProductConfig }) {
@@ -14,7 +13,7 @@ export function SiteNav({ product }: { product: ProductConfig }) {
                 alignItems: "center",
                 justifyContent: "space-between",
                 gap: 12,
-                padding: "18px var(--pad-x)",
+                padding: "clamp(12px, 3vw, 18px) var(--pad-x)",
                 position: "sticky",
                 top: 0,
                 zIndex: 10,
@@ -28,7 +27,7 @@ export function SiteNav({ product }: { product: ProductConfig }) {
             <BrandLockup product={product} />
             <div className="nav-links">
                 {SECTION_LINKS.map(({ label, href }) => (
-                    <a key={href} className="nav-link" href={href} style={navLinkStyle}>
+                    <a key={href} className="nav-link" href={href}>
                         {label}
                     </a>
                 ))}

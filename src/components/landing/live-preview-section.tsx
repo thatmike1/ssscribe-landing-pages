@@ -18,28 +18,27 @@ export function LivePreviewSection({ product }: { product: ProductConfig }) {
         >
             <div className="preview-grid">
                 <Reveal>
-                    <Eyebrow>live preview · click a flag</Eyebrow>
-                    <SectionHeading
-                        style={{ margin: "0 0 18px", fontSize: "clamp(32px, 6vw, 56px)" }}
-                    >
+                    <Eyebrow>live preview · pick a flag</Eyebrow>
+                    <SectionHeading style={{ margin: "0 0 18px" }}>
                         try it in <span style={{ color: "var(--accent)" }}>your</span> language.
                     </SectionHeading>
                     <p
                         style={{
                             color: "var(--muted)",
-                            fontSize: 17,
+                            fontSize: "clamp(17px, 1.2vw, 20px)",
                             lineHeight: 1.5,
-                            margin: "0 0 16px",
+                            maxWidth: 620,
+                            margin: "0 0 20px",
                             fontWeight: 500,
                         }}
                     >
-                        pick any flag below and the conversation updates live — voice note in,
+                        pick any flag in the chat and the conversation updates live — voice note in,
                         transcript plus tl;dr out. exactly how it works inside {product.platform}.
                     </p>
                     <CheckList
                         items={PREVIEW_BULLETS}
                         marker="filled"
-                        style={{ fontWeight: 600, fontSize: 14.5 }}
+                        style={{ fontWeight: 600, fontSize: 16 }}
                     />
                 </Reveal>
                 <Reveal delay={120}>

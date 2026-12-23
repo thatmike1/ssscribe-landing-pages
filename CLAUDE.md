@@ -36,7 +36,7 @@ Tailwind v4 bridges these via `@theme inline` tokens (`--color-bg: var(--bg)`, e
 
 ### Styling approach [subject to future changes]
 
-Components use **inline styles** referencing CSS variables (`var(--ink)`, `var(--accent)`), not Tailwind utility classes. The CSS file provides theme tokens and responsive layout classes (`.hero-grid`, `.preview-grid`, `.story-rail`, `.pricing-grid`). This is intentional — the inline style approach matches the handoff from the design tool.
+Components use **inline styles** referencing CSS variables (`var(--ink)`, `var(--accent)`), not Tailwind utility classes. The CSS file provides theme tokens and responsive layout classes (`.hero-grid`, `.preview-grid`, `.story-grid`, `.pricing-receipt-grid`). This is intentional — the inline style approach matches the handoff from the design tool.
 
 ### Path alias
 
