@@ -61,13 +61,14 @@ Components use **inline styles** referencing CSS variables (`var(--ink)`, `var(-
 
 ### Snake mascot
 
-Blue (Glaze) is drawn in `src/components/glaze/art.tsx`. The cubic spine in `geometry.ts` carries the silhouette, belly and highlights through each bend. The whites move inside the eyes, with the head rotation subtracted from the gaze. The spring driver in `motion.ts` keeps each channel's velocity when a poke interrupts another move.
+Blue (Glaze) is drawn in `src/components/glaze/art.tsx`. The cubic spine in `geometry.ts` carries the silhouette, belly and highlights through each bend. The belly extends past the contour and a single alpha mask shapes the finished drawing to avoid a dark edge in Firefox. The whites move inside the eyes, with the head rotation subtracted from the gaze. The spring driver in `motion.ts` keeps each channel's velocity when a poke interrupts another move.
 
 `src/components/snake.tsx` picks the treatment by size and context.
 
 - `"rich"` plays the silent waveform-to-transcript sequence once in the hero, follows the pointer and dozes after inactivity.
-- `"calm"` glances toward the Messenger link and limits movement to fit the first “s” of “sssold?”. Both sizes respond to clicks and keyboard pokes.
-- `SnakeIcon` uses the small still in `public/snake-blue.svg`, also the favicon. The chat avatar nods when the sample language changes. Green uses `public/snake-green.png`.
+- `"calm"` hops into place and looks toward the Messenger link as the first “s” of “sssold?”. Both the letter and hero respond to clicks and keyboard pokes.
+- `SnakeAvatar` uses that smaller rig inside the chat disc. The disc bounces on a language change and the snake has a shorter hop so it stays inside the circle.
+- `SnakeIcon` uses the small still in `public/snake-blue.svg`, also the favicon. Green uses `public/snake-green.png`.
 
 Each animated SVG pauses offscreen and in hidden tabs. Reduced motion keeps the drawing still and acknowledges pokes with opacity alone.
 

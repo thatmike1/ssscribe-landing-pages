@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { TRANSCRIPT_SAMPLES } from "@/lib/transcripts";
 import { INK_BORDER } from "./landing/styles";
-import { SnakeIcon } from "./snake";
+import { SnakeAvatar } from "./snake";
 import { VoiceWaveform } from "./voice-waveform";
 
 /**
@@ -46,7 +46,7 @@ export function ChatPreview({ app = "messenger" }: { app?: "messenger" | "whatsa
                     borderBottom: "1px solid rgba(0,0,0,0.08)",
                 }}
             >
-                <SnakeIcon size={38} variant={variant} reply={lang} />
+                <SnakeAvatar variant={variant} reply={lang} />
                 <div>
                     <div style={{ fontWeight: 600, fontSize: 14, color: "#1a1a1a" }}>
                         {isWA ? "whatsscribe" : "messscribe"}

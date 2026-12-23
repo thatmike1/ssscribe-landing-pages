@@ -5,13 +5,24 @@ const unit = (x: number) => max(0, min(1, x));
 const ease = (t: number) => unit(t) ** 2 * (3 - 2 * unit(t));
 const pulse = (t: number, a: number, b: number, d: number) => ease((t - a) / d) * ease((b - t) / d);
 
-const lengths = { glance: 2, listen: 4.55, poke: 1.26, nap: 5.1 };
+const lengths = { glance: 2.7, listen: 4.55, poke: 1.26, nap: 5.1 };
 type Move = keyof typeof lengths | "idle";
-export const base = { ...neutral, note: 0, progress: 0, done: 0, stars: 0, snores: 0 };
+export const base = {
+    ...neutral,
+    note: 0,
+    progress: 0,
+    done: 0,
+    stars: 0,
+    snores: 0,
+    // whole body channels, only the small snakes use them.
+    hop: 0,
+    squash: 0,
+    tilt: 0,
+};
 export type Frame = typeof base;
 type Pointer = { x: number; y: number; stamp: number };
 
-function target(name: Move, t: number, time: number, pointer: Pointer, hero: boolean) {
+function target(name: Move, t: number, time: number, pointer: Pointer) {
     const p = { ...base };
     const attention = ease((pointer.stamp + 3 - time) / 1.1);
     if (name === "idle") {
@@ -28,14 +39,6 @@ function target(name: Move, t: number, time: number, pointer: Pointer, hero: boo
         p.blink = max(pulse(time % 6.8, 2.1, 2.32, 0.08), pulse(time % 6.8, 5.2, 5.4, 0.08));
         p.tongue = 1 - scan * (0.65 + 0.35 * cos(time * 22));
         p.flick = 6 * sin(time * 2) + scan * 19 * sin(time * 23);
-    } else if (name === "glance") {
-        // the letter looks down at the messenger link as the last heading arrives.
-        const peek = pulse(t, 0.18, 1.9, 0.45);
-        p.dy = peek;
-        p.dx = -0.3 * peek;
-        p.y = 22 * peek;
-        p.angle = 12 * peek;
-        p.curl = -14 * peek;
     } else if (name === "listen") {
         const lean = pulse(t, 0.12, 3.52, 0.46);
         const beat = sin(t * 12) + 0.52 * sin(t * 19);
@@ -83,13 +86,47 @@ function target(name: Move, t: number, time: number, pointer: Pointer, hero: boo
         p.tongue = 1 - pulse(t, 0.04, 4.44, 0.34);
         p.snores = pulse(t, 0.66, 4.18, 0.33);
     }
-    if (!hero) {
-        // preserve the letter spacing and keep the heading quiet.
-        p.x *= 0.42;
-        p.y *= 0.65;
-        p.bend *= 0.5;
-        p.curl *= 0.6;
-        p.angle *= 0.7;
+    return p;
+}
+
+// neck bends vanish at letter size, so the small snakes move their whole body:
+// crouch, hop, land, then a look. The head stays close to its letter shape.
+function calmTarget(name: Move, t: number, time: number, pointer: Pointer) {
+    const p = { ...base };
+    const attention = ease((pointer.stamp + 3 - time) / 1.1);
+    const scan = pulse(time % 6.4, 3.9, 4.9, 0.2);
+    p.dx = pointer.x * attention;
+    p.dy = pointer.y * attention;
+    p.x = 7 * sin(time * 1.52) + 20 * p.dx;
+    p.y = 5 * sin(time * 2.15) + 20 * p.dy - 12 * scan;
+    p.angle = 4 * sin(time * 1.54) + 12 * p.dy + 4 * p.dx - 5 * scan;
+    p.bend = -4 * sin(time * 1.55 - 0.9);
+    p.curl = 9 * sin(time * 1.65 - 1.6);
+    p.blink = pulse(time % 6.8, 2.1, 2.32, 0.08);
+    p.tongue = 1 - scan * (0.4 + 0.4 * cos(time * 22));
+    p.flick = scan * 19 * sin(time * 23);
+    if (name === "idle") return p;
+
+    const poked = name === "poke";
+    const air = unit((t - 0.2) / 0.44);
+    p.hop = 4 * air * (1 - air);
+    p.squash = 0.17 * pulse(t, 0, 0.26, 0.11) - 0.12 * p.hop + 0.15 * pulse(t, 0.6, 0.86, 0.11);
+    p.curl += 34 * p.hop;
+    if (poked) {
+        p.tilt = 9 * sin((t - 0.2) * 15) * exp(-max(0, t - 0.2) * 3.4) * ease(t / 0.2);
+        p.blink = pulse(t, 0, 0.3, 0.07);
+        p.tongue = ease((t - 0.25) / 0.12);
+        p.flick = 24 * sin(t * 21) * pulse(t, 0.3, 1.1, 0.15);
+    } else {
+        // after landing, look down at the messenger link and flick the tongue.
+        const peek = pulse(t, 0.84, 2.6, 0.32);
+        p.tilt = -5 * p.hop + 4 * peek;
+        p.dy = max(p.dy, peek);
+        p.dx -= 0.3 * peek;
+        p.x -= 24 * peek;
+        p.y += 40 * peek;
+        p.angle += 22 * peek;
+        p.flick = 20 * sin(t * 21) * pulse(t, 1.2, 2.1, 0.2);
     }
     return p;
 }
@@ -109,6 +146,9 @@ const rates: Partial<Frame> = {
     tongue: 36,
     flick: 40,
     stars: 40,
+    hop: 46,
+    squash: 40,
+    tilt: 34,
 };
 
 const channels = Object.keys(base) as (keyof Frame)[];
@@ -140,17 +180,25 @@ export function animate(
     function step(dt: number) {
         clock += dt;
         if (move !== "idle" && clock - start > lengths[move]) select("idle");
-        if (intro && ratio >= arrival && clock > (hero ? 1.35 : 0.25)) {
+        if (intro && ratio >= arrival && clock > (hero ? 1.35 : 0.6)) {
             intro = false;
             select(hero ? "listen" : "glance");
         }
         if (hero && !intro && move === "idle" && clock - lastInput > 18) select("nap");
-        const goal = target(move, clock - start, clock, pointer, hero);
+        const goal = (hero ? target : calmTarget)(move, clock - start, clock, pointer);
         for (const key of channels) {
             const w = rates[key] ?? 24;
             speed[key] += dt * (w * w * (goal[key] - pose[key]) - 1.64 * w * speed[key]);
             pose[key] += speed[key] * dt;
         }
+    }
+    // --hop lets a tight frame, such as the chat avatar, shorten the jump.
+    function show() {
+        draw(pose, clock);
+        if (hero) return;
+        const { hop, squash, tilt } = pose;
+        stage.style.transformOrigin = "50% 82%";
+        stage.style.transform = `translateY(calc(var(--hop, 1) * ${-17 * hop}%)) rotate(${tilt}deg) scale(${1 + 0.3 * squash}, ${1 - squash})`;
     }
     function tick(now: number) {
         frame = requestAnimationFrame(tick);
@@ -164,7 +212,7 @@ export function animate(
             step(dt);
             delta -= dt;
         }
-        draw(pose, clock);
+        show();
     }
     function follow(event: PointerEvent) {
         if (!frame || event.pointerType === "touch") return;
@@ -175,7 +223,7 @@ export function animate(
         pointer.x = x / distance;
         pointer.y = y / distance;
         pointer.stamp = lastInput = clock;
-        if (move === "nap" || move === "glance") select("idle");
+        if (move === "nap") select("idle");
     }
     function poke() {
         if (reduced.matches) {
@@ -198,7 +246,7 @@ export function animate(
             Object.assign(pose, base);
             pointer.stamp = -10;
             for (const k of channels) speed[k] = 0;
-            draw(pose, clock);
+            show();
         } else if (ratio >= 0.1 && !document.hidden) frame = requestAnimationFrame(tick);
     }
     // wait for the waveform to fit on screen. Pause when only a sliver of

@@ -162,16 +162,19 @@ export function geometry(p: Pose) {
         return d;
     };
 
+    // extend the belly past the silhouette. Coincident edges let a thin
+    // stripe of the dark base show through as the subpixel coverage changes.
+    const bleed = 0.12;
     const belly =
         "M" +
-        path(join, 3.35, () => -1) +
+        path(join, 3.35, () => -1 - bleed) +
         "L" +
         path(3.35, join, (t) => 0.56 * smooth((3.35 - t) / 1.18) - 1) +
-        cubic(seam.point(-0.44, -37), turnPoint(-62, -18), turnPoint(-53, 12)) +
-        cubic(turnPoint(-61, -6), seam.point(-1, -40), seam.point(-1)) +
+        cubic(seam.point(-0.44, -37), turnPoint(-62, -18), turnPoint(-54, 14)) +
+        cubic(turnPoint(-66, -1), seam.point(-1 - bleed, -40), seam.point(-1 - bleed)) +
         "Z" +
         "M" +
-        path(2.42, 5.86, () => 1) +
+        path(2.42, 5.86, () => 1 + bleed) +
         "L" +
         path(5.86, 2.42, (t) => 1 - 0.5 * smooth((t - 2.42) / 1.38) * smooth((5.86 - t) / 1.24)) +
         "Z";

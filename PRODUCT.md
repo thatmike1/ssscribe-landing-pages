@@ -51,7 +51,7 @@ this repo holds all ssscribe landing pages. the domain is ssscribe.app.
 - **the snake mascot.** a core brand element, not decoration. it has
   personality and presence — a character that anchors moments on the
   page, not filler scattered across sections. the blue svg snake listens to a
-  voice note in the hero, nods when the chat sample changes language
+  voice note in the hero, hops when the chat sample changes language
   and doubles as the first “s” in “sssold?” at the end of the page.
 
 ## anti-references

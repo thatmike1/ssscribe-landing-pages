@@ -125,12 +125,21 @@ export function Glaze({
             style={{ display: "block", overflow: "visible", pointerEvents: "none" }}
         >
             <defs>
-                <clipPath id={id}>
-                    <use href={`#${id}-body`} />
-                </clipPath>
+                <mask
+                    id={id}
+                    maskUnits="userSpaceOnUse"
+                    x="0"
+                    y="0"
+                    width="600"
+                    height="600"
+                    style={{ maskType: "alpha" }}
+                >
+                    <path data-part="body" fill="white" />
+                </mask>
             </defs>
-            <path id={`${id}-body`} data-part="body" fill="#044bd9" />
-            <g clipPath={`url(#${id})`}>
+            {/* firefox clips each layer separately. Mask the finished colours once to avoid a dark rim. */}
+            <g mask={`url(#${id})`}>
+                <rect width="600" height="600" fill="#044bd9" />
                 <g data-part="light">
                     {(hero ? heroLight : letterLight).map(({ u, fill }) => (
                         <path key={u} fill={fill} />

@@ -62,6 +62,7 @@ export function FinalCtaSection({ product }: { product: ProductConfig }) {
                                     motion="calm"
                                     poke
                                     pokeLabel="s"
+                                    className="snake-letter"
                                 />
                             </span>
                         </span>
