@@ -4,49 +4,42 @@
  * theme tokens. one shared shape, swapped per-platform via a class.
  * .theme-messscribe → messenger blue · .theme-whatsscribe → whatsapp green
  *
- * messscribe is also the :root default. the theme classes sit on a div inside
- * #root, so anything styling an ancestor — `body { background: var(--bg) }`
- * below — has no theme class to inherit from and would paint a bare white
- * ground on first paint. defaulting at :root fixes that without changing the
- * swap architecture: the classes still win by source order at equal specificity.
+ * the colours are the mascot's own: its blue, its pale belly, its tongue, and
+ * the yolk it has always sat on. ink is text and the two dark fields. nothing
+ * on the page is outlined or shadowed; a shape is told apart by its colour.
  *
- * --accent is the text/border/headline blue. --accent-strong is its darker
- * twin, reserved for solid fills that carry white text, where --accent only
- * reaches 3.68:1. --muted clears 4.5:1 on --bg; don't lighten it.
+ * --accent-strong is the blue that carries white text. --accent is its lighter
+ * twin, for the wordmark's sss and for accents on ink.
  */
-:root {
-    --bg: #eef4ff;
-    --fg: #0a1840;
-    --accent: #3b82f6;
-    --accent-strong: #2563eb;
-    --accent-2: #ffdc5e;
-    --ink: #0a1840;
-    --muted: #55679b;
-    --card: #ffffff;
-}
-
-/* same values as :root — kept explicit so the class stays a real theme, not a
- * no-op that only works while messscribe happens to be the default. */
+:root,
 .theme-messscribe {
-    --bg: #eef4ff;
+    --bg: #ffdc5e;
     --fg: #0a1840;
     --accent: #3b82f6;
-    --accent-strong: #2563eb;
+    --accent-strong: #1f5bee;
     --accent-2: #ffdc5e;
+    --belly: #b9defd;
+    --tongue: #ff929b;
     --ink: #0a1840;
-    --muted: #55679b;
+    --muted: #4d5e90;
     --card: #ffffff;
+    --bubble: #1f5bee;
+    --bubble-text: #ffffff;
 }
 
 .theme-whatsscribe {
-    --bg: #e9f5ec;
+    --bg: #ffdc5e;
     --fg: #0a2a1a;
     --accent: #25d366;
     --accent-strong: #14783c;
     --accent-2: #ffdc5e;
+    --belly: #c4ecd0;
+    --tongue: #ff929b;
     --ink: #0a2a1a;
     --muted: #4f6b57;
     --card: #ffffff;
+    --bubble: #d9fdd3;
+    --bubble-text: #111111;
 }
 
 @theme inline {
@@ -69,18 +62,19 @@
 }
 
 /*
- * fluid spacing + content cap. --pad-x grows on wide viewports so content
- * settles into a centered band of --content-max. on phones it stays at the
- * clamped minimum; once the viewport exceeds the cap, the extra space turns
- * into symmetric side margins. one variable, no wrapper divs, full-bleed
- * backgrounds (storyboard, footer) still span edge-to-edge.
+ * fluid spacing + content cap. colour fields span edge to edge, content settles
+ * into a band that keeps growing on big monitors.
+ * --wave is the height of the loudest section edge; each edge takes a share of
+ * it (--level) out of the bottom padding of the section above.
  */
 :root {
-    --content-max: clamp(1280px, 68vw, 1760px);
-    --pad-x: max(clamp(20px, 5vw, 48px), calc((100% - var(--content-max)) / 2));
-    --pad-y-sm: clamp(28px, 5vw, 40px);
-    --pad-y-md: clamp(40px, 7vw, 56px);
-    --pad-y-lg: clamp(56px, 10vw, 88px);
+    --content-max: clamp(1280px, 84vw, 2200px);
+    --pad-x: max(clamp(20px, 5.5vw, 80px), calc((100% - var(--content-max)) / 2));
+    --wave: clamp(60px, min(7.5vw, 10vh), 138px);
+    --pad-top: clamp(84px, 8vw, 156px);
+    --round: clamp(24px, 2.4vw, 44px);
+    --out: cubic-bezier(0.22, 1, 0.36, 1);
+    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 html,
@@ -89,12 +83,6 @@ body {
     padding: 0;
 }
 
-/* the nav is sticky and 74-86px tall, so an un-padded anchor jump lands the
- * section heading underneath it. the offset is the shortest nav: any more and a
- * strip of the section above shows under it. sections bring their own padding. */
-html {
-    scroll-padding-top: 74px;
-}
 @media (prefers-reduced-motion: no-preference) {
     html {
         scroll-behavior: smooth;
@@ -108,7 +96,7 @@ html {
 }
 
 body {
-    font-family: var(--font-sans);
+    font-family: var(--font-ui);
     background: var(--bg);
     color: var(--fg);
     -webkit-font-smoothing: antialiased;
@@ -117,173 +105,156 @@ body {
     text-wrap: pretty;
 }
 
-/* the live snake in the chat avatar. small enough, with a short enough hop,
- * that no frame of its reaction reaches the edge of the disc. */
-.snake-avatar {
-    width: 76%;
-    height: 76%;
-    transform: translate(2%, 3%);
-    --hop: 0.3;
-}
-
-/* the first s of "sssold?" hops into the gap under the eyebrow. once the heading
- * wraps, "okay," sits right above it, so the hop nearly goes. */
-.snake-letter {
-    --hop: 0.72;
-}
-@media (max-width: 350px) {
-    .snake-letter {
-        --hop: 0.12;
+/* every rounded block is a squircle where the browser can draw one. */
+@supports (corner-shape: squircle) {
+    .chat,
+    .story-panel {
+        corner-shape: squircle;
+        --round: clamp(40px, 4vw, 76px);
     }
 }
 
-@keyframes typing-dot {
-    0%,
-    100% {
-        opacity: 0.35;
-        transform: translateY(0);
-    }
-    50% {
-        opacity: 1;
-        transform: translateY(-2px);
-    }
+/* ---- colour fields and the edges between them ---- */
+
+.page-shell {
+    min-height: 100vh;
+    color: var(--fg);
+    overflow-x: clip;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-    }
+.field {
+    position: relative;
+    padding: var(--pad-top) var(--pad-x) calc(var(--pad-top) * 0.6 + var(--wave));
+    background: var(--ground);
+    color: var(--on);
+}
+.ground-yolk {
+    --ground: var(--accent-2);
+    --on: var(--ink);
+    --soft: color-mix(in srgb, var(--ink) 82%, var(--accent-2));
+    --lit: var(--accent-strong);
+}
+.ground-blue {
+    --ground: var(--accent-strong);
+    --on: #fff;
+    --soft: #e2ecff;
+    --lit: var(--accent-2);
+}
+.ground-ink {
+    --ground: var(--ink);
+    --on: #fff;
+    --soft: #b9c5e8;
+    --lit: var(--accent-2);
+}
+.ground-tongue {
+    --ground: var(--tongue);
+    --on: var(--ink);
+    --soft: var(--ink);
+    --lit: #fff;
+}
+.ground-belly {
+    --ground: var(--belly);
+    --on: var(--ink);
+    --soft: #2c3d70;
+    --lit: var(--accent-strong);
+}
+.lit {
+    color: var(--lit);
 }
 
-/*
- * responsive layout primitives. the desktop comp was authored at 1200px,
- * so anything below `lg` (1024px) collapses to a single-column reading flow.
- * tablets in landscape stay desktop; phones and tablets in portrait get the
- * stacked layout.
- */
-
-/* hero: text + snake side-by-side on desktop, stacked on mobile.
- * lg+ uses balanced 1fr columns so the snake fills its column up to its
- * own clamp ceiling — closes the dead air the old fixed 540px column
- * left between the headline and the mascot on wide viewports. */
-.hero-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 32px;
-    align-items: center;
-}
-@media (min-width: 1024px) {
-    .hero-grid {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: clamp(32px, 3vw, 56px);
-    }
-}
-
-/* live preview: text + chat side-by-side on desktop */
-.preview-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 32px;
-    align-items: center;
-}
-@media (min-width: 1024px) {
-    .preview-grid {
-        grid-template-columns: 0.9fr 1.1fr;
-        gap: 40px;
-    }
-}
-
-/* storyboard: compact step blocks, 3-up on desktop */
-.story-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 14px;
-}
-.story-block {
-    border: 1.5px solid rgba(255, 255, 255, 0.18);
-    border-radius: 24px;
-    padding: 20px;
-    display: grid;
-    gap: 14px;
-}
-.story-panel {
-    background: rgba(255, 255, 255, 0.06);
-    border-radius: 16px;
-    padding: 16px;
+/* the voice note between two sections. bars slide inside a clipped strip, so
+ * the round caps never stretch. the 1px overlap hides a seam at odd zooms. */
+.wave-edge {
+    --bar: clamp(12px, 1.5vw, 40px);
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% - 1px);
+    height: calc(var(--wave) * var(--level));
     display: flex;
-    flex-direction: column;
-    justify-content: center;
+    gap: calc(var(--bar) * 0.62);
+    padding-left: calc(var(--bar) * 0.3);
+    overflow: hidden;
+    pointer-events: none;
+}
+.wave-edge > span {
+    flex: 0 0 var(--bar);
+    height: 100%;
+    border-radius: 99px 99px 0 0;
+    background: var(--ground);
+}
+
+/* ---- type ---- */
+
+.heading {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-wrap: balance;
+}
+.heading-hero {
+    font-size: clamp(44px, min(9.85vw, 15vh), 236px);
+    line-height: 0.88;
+    letter-spacing: -0.05em;
+    text-wrap: nowrap;
+}
+.heading-section {
+    font-size: clamp(42px, 6.7vw, 150px);
+    line-height: 0.93;
+    letter-spacing: -0.045em;
+}
+.heading-cta {
+    font-size: clamp(40px, 12.4vw, 300px);
+    line-height: 1;
+    letter-spacing: -0.05em;
+}
+.eyebrow {
+    margin-bottom: clamp(14px, 1.3vw, 24px);
+    font-size: clamp(16px, 1.25vw, 24px);
+    font-weight: 600;
+    color: var(--soft);
+}
+.lede {
+    margin: 0;
+    max-width: 30em;
+    font-size: clamp(18px, 1.55vw, 32px);
+    line-height: 1.42;
+    font-weight: 500;
+    color: var(--soft);
+}
+
+/* ---- navigation ---- */
+
+.site-nav {
+    position: sticky;
+    top: 12px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 12px;
+    height: 64px;
+    /* the bar floats over the hero, so it gives its height back to the page. */
+    margin: 12px max(12px, calc(var(--pad-x) - 24px)) -76px;
+    padding: 0 9px 0 16px;
+    border-radius: 99px;
+    background: #fff;
+    color: var(--ink);
 }
-/* title, panel and caption share rows across the three blocks, so the panels
- * match in height and the captions line up. below 900px three columns squeeze
- * the mockups, so the blocks stack. */
-@media (min-width: 900px) {
-    .story-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        grid-template-rows: auto 1fr auto;
-        gap: 0 clamp(14px, 1.4vw, 24px);
-    }
-    .story-block {
-        grid-row: span 3;
-        grid-template-rows: subgrid;
-        row-gap: 16px;
-    }
+.lockup {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    font-size: 23px;
 }
-
-/* receipt pricing: ledger + commentary side-by-side on tablet+, stacked on phones.
- * centered as a unit so neither side hugs the edge on wide viewports.
- * commentary vertically centers against the taller receipt. */
-.pricing-receipt-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 32px;
-    align-items: start;
-    max-width: clamp(920px, 45vw, 1120px);
-    margin: 0 auto;
-}
-@media (min-width: 720px) {
-    .pricing-receipt-grid {
-        grid-template-columns: minmax(320px, 480px) minmax(280px, 1fr);
-        gap: clamp(48px, 4vw, 88px);
-        align-items: center;
-    }
-}
-
-/* footer: 1 col → 2 col → 3 col as space allows.
- * brand block plus two link columns — the third column went when the entries
- * that named unbuilt pages were cut. */
-.footer-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 28px;
-}
-@media (min-width: 560px) {
-    .footer-grid {
-        grid-template-columns: 1fr 1fr;
-    }
-}
-@media (min-width: 1024px) {
-    .footer-grid {
-        grid-template-columns: 1.4fr 1fr 1fr;
-        gap: 40px;
-    }
-}
-
-/* nav inline links: hidden on mobile, the CTA does the work.
- * scoped to .nav-link on purpose — the CTA beside them is also an <a>, and a
- * bare `.nav-links > a` rule would hide it exactly where it matters most. */
 .nav-links {
     display: flex;
     gap: 28px;
     align-items: center;
     font-weight: 600;
-    font-size: 14px;
+    font-size: 15px;
 }
+/* scoped to .nav-link on purpose: the cta beside them is also an <a>. */
 .nav-links > a.nav-link {
     display: none;
 }
@@ -292,10 +263,8 @@ body {
         display: inline;
     }
 }
-
-/* the nav links point at in-page anchors, so they need to feel live on hover
- * and reachable by keyboard — without this they read as dead even with hrefs. */
 .nav-link {
+    padding: 8px 0;
     color: var(--ink);
     text-decoration: underline transparent 2px;
     text-underline-offset: 5px;
@@ -308,35 +277,6 @@ body {
     color: var(--accent-strong);
     text-decoration-color: currentColor;
 }
-.nav-link:focus-visible,
-.footer-link:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-}
-
-.footer-link {
-    /* the padding is the touch target; the list has no gap of its own. */
-    display: inline-block;
-    padding: 6px 0;
-    color: rgba(255, 255, 255, 0.8);
-    text-decoration: underline transparent;
-    text-underline-offset: 4px;
-    transition:
-        color 140ms ease,
-        text-decoration-color 140ms ease;
-}
-.footer-link:hover,
-.footer-link:focus-visible {
-    color: #fff;
-    text-decoration-color: currentColor;
-}
-@media (max-width: 640px) {
-    .footer-link {
-        padding: 12px 24px 12px 0;
-    }
-}
-
-/* swap CTA copy on tiny screens so it never overflows the nav row */
 .cta-short {
     display: none;
 }
@@ -349,109 +289,342 @@ body {
     }
 }
 
-/* primary cta: messenger-blue at rest → deep ink on hover. a stamped one also
- * leans halfway into its offset on hover and lands flush on it when pressed;
- * the shadow shrinks by as much as the button moves, so the stamp stays put. */
-.cta-btn {
-    transition:
-        background 160ms ease,
-        transform 120ms ease-out,
-        box-shadow 120ms ease-out;
+/* one focus ring for the whole page, in the colour of the text around it. */
+:is(a, button):focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 4px;
 }
 .cta-btn:focus-visible {
-    background: var(--ink) !important;
+    outline-color: var(--ink);
 }
-.cta-btn:active {
-    background: var(--ink) !important;
-    transform: scale(0.97);
+
+/* ---- the call to action ---- */
+
+.cta-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 99px;
+    background: var(--accent-strong);
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+        background 180ms ease,
+        transform 320ms var(--spring);
 }
-.cta-stamped {
-    box-shadow: 4px 4px 0 var(--accent);
+.cta-nav {
+    height: 46px;
+    padding: 0 20px;
+    font-size: 15px;
+}
+.cta-default {
+    padding: 1.05em 1.6em;
+    font-size: clamp(17px, 1.4vw, 28px);
 }
 @media (hover: hover) {
     .cta-btn:hover {
-        background: var(--ink) !important;
-    }
-    .cta-stamped:hover {
-        transform: translate(2px, 2px);
-        box-shadow: 2px 2px 0 var(--accent);
+        background: var(--ink);
+        transform: scale(1.04);
     }
 }
-.cta-stamped:active {
-    transform: translate(4px, 4px);
-    box-shadow: 0 0 0 var(--accent);
-}
-.cta-btn:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
+.cta-btn:active {
+    background: var(--ink);
+    transform: scale(0.95);
+    transition-duration: 180ms, 90ms;
 }
 
-/* ghost button hover: fills with the page wash so it lifts off the bg. */
-.ghost-btn:hover,
-.ghost-btn:focus-visible {
-    background: color-mix(in srgb, var(--ink) 6%, transparent) !important;
-}
-.ghost-btn:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-}
+/* ---- hero ---- */
 
-/* nav cta on phones: bigger touch target without bloating the chrome.
- * desktop keeps the compact shape used in the design comp. */
-@media (max-width: 640px) {
-    .cta-btn {
-        padding: 13px 18px !important;
-    }
+.hero {
+    --art: min(51vw, 88vh, 1240px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    /* leave room for the highest wave and the snake's full turn below the nav. */
+    min-height: max(
+        min(calc(100svh - clamp(62px, 5.6vw, 132px)), 1500px),
+        calc(110px + var(--wave) + var(--art) * 0.83)
+    );
+    padding-top: 96px;
+    padding-bottom: var(--wave);
+    overflow: hidden;
+    isolation: isolate;
 }
-
-/* the longest cta never wraps, so the narrowest phones get smaller type. */
-@media (max-width: 359px) {
-    .cta-btn {
-        font-size: 15px !important;
-    }
+.hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
 }
-
-/* language pills: bump touch target on mobile without bloating desktop.
- * deliberately no hover — these are inert spans, and the sticker-lift they
- * used to carry was the strongest hover on the page, sitting directly above
- * flag chips that really are buttons. the lift now lives on those instead,
- * so "it lifts" reliably means "you can click it". */
-.lang-pill {
-    padding: 9px 14px;
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: clamp(18px, 2.4vh, 36px);
+    font-size: clamp(16px, 1.25vw, 24px);
     font-weight: 600;
-    cursor: default;
+}
+.hero-badge-dot {
+    width: 0.65em;
+    height: 0.65em;
+    border-radius: 99px;
+    background: var(--accent-strong);
+}
+.hero-hiss {
+    color: var(--accent-strong);
+}
+.hero-hiss > span {
+    display: inline-block;
+    transform-origin: 50% 80%;
+    animation: slither 1.1s ease-in-out calc(1s + var(--i) * 110ms) both;
+}
+@keyframes slither {
+    0%,
+    100% {
+        transform: none;
+    }
+    28% {
+        transform: translateY(-0.13em) rotate(-9deg);
+    }
+    62% {
+        transform: translateY(0.05em) rotate(6deg);
+    }
+}
+.hero .lede {
+    max-width: 27em;
+    margin-top: clamp(18px, 2.8vh, 48px);
+}
+.hero-action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 22px;
+    margin-top: clamp(20px, 2.8vh, 44px);
+    font-size: clamp(15px, 1.1vw, 21px);
+    font-weight: 600;
+}
+.hero-art {
+    position: absolute;
+    right: max(-1vw, calc(var(--pad-x) - 6vw));
+    /* the belly sits 12% above the bottom of the svg. */
+    bottom: max(
+        calc(var(--wave) + 13px - var(--art) * 0.118),
+        calc(50% - var(--art) * 0.475 - 38px)
+    );
+    width: var(--art);
+    height: var(--art);
+}
+/* a speech bubble: round everywhere but the corner that points at the snake. */
+.hero-psst {
+    position: absolute;
+    right: 5%;
+    bottom: 25%;
+    padding: 0.6em 1em;
+    border-radius: 1.4em 1.4em 1.4em 0.2em;
+    background: var(--ink);
+    color: #fff;
+    font-size: clamp(14px, 1.1vw, 21px);
+    font-weight: 600;
+    transform: rotate(-5deg);
+    pointer-events: none;
+}
+@media (min-width: 861px) {
+    .hero-action {
+        max-width: 49vw;
+    }
+    .hero .lede {
+        max-width: min(27em, 49vw);
+    }
+}
+/* on an ultrawide the headline is capped by height, so the snake moves in to it. */
+@media (min-aspect-ratio: 2/1) {
+    .hero-art {
+        right: calc(var(--pad-x) + 4vw);
+    }
+}
+@media (max-width: 860px) {
+    .hero {
+        --art: min(96vw, 560px);
+        min-height: 0;
+        padding-bottom: calc(var(--wave) * 0.7);
+    }
+    .heading-hero {
+        font-size: clamp(44px, 15.6vw, 128px);
+    }
+    .hero-art {
+        position: relative;
+        right: auto;
+        bottom: auto;
+        align-self: center;
+        margin-top: 4px;
+    }
+    .hero-psst {
+        right: 2%;
+        bottom: 28%;
+    }
 }
 
-/* the flag chips in the live preview — the page's only real controls. this is
- * the sticker-lift the inert .lang-pill above gave up, so the vocabulary now
- * tracks interactivity: it lifts, you can click it. */
-.chat-lang-chip {
-    transition:
-        transform 140ms ease,
-        box-shadow 140ms ease,
-        background 160ms ease,
-        color 160ms ease;
+/* the poke target is a real button; the art inside stays inert. */
+.snake-poke {
+    cursor: pointer;
+    border-radius: 24%;
 }
-@media (hover: hover) {
-    .chat-lang-chip:hover {
-        transform: translate(-2px, -2px);
-        box-shadow: 3px 3px 0 var(--ink);
+
+/* ---- ticker: the line the hero's waveform stands on ---- */
+
+.preview {
+    padding-inline: 0;
+    padding-top: clamp(16px, 1.6vw, 30px);
+}
+.marquee {
+    margin-bottom: clamp(64px, 7.5vw, 140px);
+    overflow: hidden;
+    user-select: none;
+}
+.marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee-scroll 120s linear infinite;
+}
+.marquee:hover .marquee-track {
+    animation-play-state: paused;
+}
+.marquee-chunk {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    font-family: var(--font-display);
+    font-size: clamp(22px, 2.3vw, 46px);
+    line-height: 1.3;
+    letter-spacing: -0.03em;
+}
+.marquee-chunk > span {
+    padding: 0 0.7em;
+}
+.marquee-chunk > .marquee-star {
+    color: var(--accent-2);
+    padding: 0;
+    font-size: 0.7em;
+}
+@keyframes marquee-scroll {
+    to {
+        transform: translateX(-50%);
     }
 }
-.chat-lang-chip:active {
-    transform: translate(1px, 1px);
-    box-shadow: 0 0 0 var(--ink);
+
+/* ---- live preview ---- */
+
+.preview-grid {
+    display: grid;
+    gap: 44px;
+    padding-inline: var(--pad-x);
+    align-items: center;
 }
-.chat-lang-chip:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
+.preview-grid .lede {
+    margin: clamp(20px, 2vw, 36px) 0 clamp(22px, 2.2vw, 40px);
 }
-@media (prefers-reduced-motion: reduce) {
-    .chat-lang-chip,
-    .chat-lang-chip:hover {
-        transform: none;
-        transition: none;
+@media (min-width: 1024px) {
+    .preview-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: clamp(40px, 5vw, 120px);
     }
+}
+.check-list {
+    display: grid;
+    gap: 0.75em;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: clamp(17px, 1.3vw, 26px);
+    font-weight: 600;
+}
+.check-list li {
+    display: flex;
+    gap: 0.65em;
+}
+.check-mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.45em;
+    height: 1.45em;
+    border-radius: 99px;
+    background: var(--accent-2);
+    color: var(--ink);
+    font-size: 0.85em;
+    font-weight: 800;
+}
+
+/* the chat. blue is what was said, yolk is what you get to read. */
+.chat {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+    padding: clamp(16px, 1.9vw, 36px);
+    border-radius: var(--round);
+    background: #fff;
+    color: var(--ink);
+    font-size: clamp(15px, 1.15vw, 23px);
+}
+.chat[data-app="whatsapp"] {
+    background: #efeae2;
+}
+.chat-top {
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+}
+.chat-name {
+    font-size: 1.15em;
+    font-weight: 700;
+}
+.chat-meta {
+    font-size: max(12px, 0.82em);
+    font-weight: 500;
+    color: var(--muted);
+}
+.chat-more {
+    align-self: flex-start;
+    margin: 0.9em 0.3em 0 auto;
+    letter-spacing: 0.1em;
+}
+.chat-sent {
+    display: grid;
+    justify-items: end;
+    gap: 0.4em;
+    align-self: flex-end;
+}
+.chat-voice,
+.mock-voice {
+    display: flex;
+    align-items: center;
+    gap: 0.75em;
+    padding: 0.7em 1.1em 0.7em 0.75em;
+    border-radius: 1.6em 1.6em 0.35em 1.6em;
+    background: var(--bubble);
+    color: var(--bubble-text);
+    font-weight: 600;
+}
+.chat-voice > svg {
+    width: 10.5em;
+    height: 1.75em;
+}
+.play-dot {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.4em;
+    height: 2.4em;
+    padding-left: 0.15em;
+    border-radius: 99px;
+    background: color-mix(in srgb, currentColor 20%, transparent);
+    font-size: 0.85em;
+}
+.bubble-label {
+    margin-bottom: 0.2em;
+    font-size: max(12px, 0.84em);
+    font-weight: 800;
 }
 
 /* every sample shares one grid cell, so the cell is as tall as the longest and
@@ -465,19 +638,27 @@ body {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
+    gap: 0.6em;
     visibility: hidden;
 }
 .chat-reply[data-active] {
     visibility: visible;
 }
 .chat-bubble {
-    max-width: 88%;
-    border-radius: 18px;
+    max-width: 90%;
+    padding: 0.85em 1.15em;
+    border-radius: 0.5em 1.4em 1.4em;
+    background: #e6f1fe;
+    line-height: 1.45;
+    font-weight: 500;
+}
+.chat-tldr {
+    background: var(--accent-2);
+    font-weight: 600;
 }
 .chat-reply[data-active] .chat-bubble {
-    animation: bubble-in 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-    transform-origin: 0 100%;
+    animation: bubble-in 320ms var(--out) backwards;
+    transform-origin: 0 0;
 }
 .chat-reply[data-active] .chat-bubble + .chat-bubble {
     animation-delay: 140ms;
@@ -485,7 +666,7 @@ body {
 @keyframes bubble-in {
     from {
         opacity: 0;
-        transform: translateY(10px) scale(0.96);
+        transform: translateY(10px) scale(0.94);
     }
 }
 
@@ -493,7 +674,7 @@ body {
 .wave-draw rect {
     transform-box: fill-box;
     transform-origin: 50% 50%;
-    animation: wave-draw 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation: wave-draw 260ms var(--out) backwards;
     animation-delay: calc(var(--i) * 12ms);
 }
 @keyframes wave-draw {
@@ -502,110 +683,491 @@ body {
     }
 }
 
-@media (max-width: 640px) {
-    .chat-lang-chip {
-        min-height: 44px !important;
+.chat-pick > .chat-meta {
+    margin-bottom: 0.7em;
+}
+.chat-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.chat-lang-chip {
+    min-height: 44px;
+    padding: 0.45em 1em;
+    border: 0;
+    border-radius: 99px;
+    background: var(--belly);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.95em;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        transform 320ms var(--spring),
+        background 160ms ease,
+        color 160ms ease;
+}
+.chat-lang-chip[aria-pressed="true"] {
+    background: var(--ink);
+    color: #fff;
+}
+@media (hover: hover) {
+    .chat-lang-chip:hover {
+        transform: translateY(-3px);
     }
-    .lang-pill {
-        padding: 11px 14px;
+    .chat-lang-chip[aria-pressed="false"]:hover {
+        background: color-mix(in srgb, var(--belly) 80%, var(--accent));
     }
+}
+.chat-lang-chip:active {
+    transform: scale(0.94);
+    transition-duration: 90ms, 160ms, 160ms;
 }
 
-/*
- * marquee ticker — full-bleed strip of repeating mono tokens. the track
- * holds two identical copies of the content; sliding -50% then snapping
- * back to 0 loops seamlessly. paused for reduced-motion users via the
- * global animation kill-switch above.
- */
-.marquee {
-    overflow: hidden;
-    background: var(--ink);
-    color: var(--bg);
-    border-top: 2px solid var(--ink);
-    border-bottom: 2px solid var(--ink);
-    padding: 12px 0;
-    user-select: none;
+/* the live snake in the chat avatar. small enough, with a short enough hop,
+ * that no frame of its reaction reaches the edge of the disc. */
+.snake-avatar {
+    width: 76%;
+    height: 76%;
+    transform: translate(2%, 3%);
+    --hop: 0.3;
 }
-.marquee-track {
+
+/* ---- how it works: three steps, each a step further down ---- */
+
+.story-grid {
+    display: grid;
+    gap: 48px;
+    margin-top: clamp(36px, 4vw, 72px);
+}
+.story-title {
     display: flex;
-    width: max-content;
-    gap: 0;
-    animation: marquee-scroll 112s linear infinite;
+    align-items: baseline;
+    gap: 0.4em;
+    margin-bottom: 0.5em;
+    font-family: var(--font-display);
+    font-size: clamp(30px, 2.9vw, 60px);
+    letter-spacing: -0.04em;
+    line-height: 1.1;
 }
-.marquee:hover .marquee-track {
-    animation-play-state: paused;
+.story-title > span {
+    font-size: 0.6em;
+    color: var(--accent-2);
 }
-.marquee-chunk {
+.story-title > h3 {
+    margin: 0;
+    font: inherit;
+}
+.story-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.9em;
+    min-height: clamp(230px, 22vw, 480px);
+    padding: clamp(20px, 2vw, 44px);
+    border-radius: var(--round);
+    color: var(--ink);
+    font-size: clamp(16px, 1.38vw, 30px);
+    line-height: 1.4;
+}
+.story-step > p {
+    max-width: 26em;
+    margin: 1.1em 0 0;
+    font-size: clamp(17px, 1.25vw, 25px);
+    line-height: 1.45;
+    font-weight: 500;
+    color: var(--soft);
+}
+.story-step-1 .story-panel {
+    background: var(--belly);
+}
+.story-step-2 .story-panel {
+    background: var(--accent-strong);
+    color: #fff;
+}
+.story-step-3 .story-panel {
+    background: var(--tongue);
+}
+/* on a tablet the words sit beside the panel instead of over a half-empty one. */
+@media (min-width: 640px) and (max-width: 899px) {
+    .story-step {
+        display: grid;
+        grid-template-columns: 1fr 1.5fr;
+        grid-template-rows: auto 1fr;
+        column-gap: 32px;
+    }
+    .story-panel {
+        grid-area: 1 / 2 / span 2;
+    }
+    .story-step > p {
+        margin-top: 0;
+    }
+}
+@media (min-width: 900px) {
+    .story-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(16px, 1.8vw, 40px);
+    }
+    /* the heading leaves room on the right, so the first step may climb. */
+    .story-step-2 {
+        margin-top: clamp(40px, 4.6vw, 100px);
+    }
+    .story-step-3 {
+        margin-top: clamp(80px, 9.2vw, 200px);
+    }
+}
+.mock-voice {
+    align-self: flex-end;
+}
+.mock-voice > svg {
+    width: 7.5em;
+    height: 1.5em;
+}
+.mock-actions {
+    display: flex;
+    align-self: flex-end;
+    gap: 0.45em;
+    font-weight: 700;
+}
+.mock-actions > span {
+    padding: 0.5em 1.1em;
+    border-radius: 99px;
+    background: #fff;
+}
+.mock-actions > span + span {
+    background: var(--ink);
+    color: #fff;
+}
+.mock-who {
     display: flex;
     align-items: center;
-    white-space: nowrap;
-    font-family: var(--font-mono);
-    font-size: 13px;
-    letter-spacing: 0.08em;
+    gap: 0.6em;
 }
-.marquee-chunk > span {
-    padding: 0 18px;
+.mock-who > span:last-child {
+    margin-left: auto;
 }
-.marquee-chunk > .marquee-star {
-    color: var(--accent-2);
-    padding: 0;
+.mock-typing {
+    display: flex;
+    align-self: flex-start;
+    gap: 0.5em;
+    padding: 1.15em 1.4em;
+    border-radius: 0.5em 2em 2em;
+    background: #fff;
 }
-@keyframes marquee-scroll {
-    from {
-        transform: translateX(0);
+.mock-typing > span {
+    width: 0.75em;
+    height: 0.75em;
+    border-radius: 99px;
+    background: var(--accent-strong);
+    animation: typing-dot 1.2s ease-in-out infinite;
+}
+.mock-typing > :nth-child(2) {
+    animation-delay: 0.15s;
+}
+.mock-typing > :nth-child(3) {
+    animation-delay: 0.3s;
+}
+@keyframes typing-dot {
+    0%,
+    60%,
+    100% {
+        transform: none;
     }
-    to {
-        transform: translateX(-50%);
+    30% {
+        transform: translateY(-45%);
     }
+}
+.mock-detected {
+    font-weight: 600;
+}
+.mock-reply {
+    padding: 0.8em 1.1em;
+    border-radius: 0.5em 1.4em 1.4em;
+    background: #fff;
+    font-weight: 500;
+}
+.mock-tldr {
+    background: var(--accent-2);
+    font-weight: 600;
 }
 
-/*
- * scroll reveal — sections fade-and-rise once as they enter the viewport.
- * the .reveal base state only applies until js marks it visible, so
- * no-js (and reduced-motion, via the global override) still see content.
- */
-.reveal {
-    opacity: 0;
-    transform: translateY(22px);
+/* the chat moments play in order when a step scrolls in. */
+.story-panel > * {
     transition:
-        opacity 0.6s ease-out,
-        transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        opacity 260ms ease,
+        transform 520ms var(--spring);
 }
-.reveal.is-visible {
-    opacity: 1;
-    transform: none;
+.reveal:not(.is-visible) .story-panel > * {
+    opacity: 0;
+    transform: translateY(18px) scale(0.92);
 }
-
-/* the receipt: hard drop-shadow so the offset follows the torn edge, slight
- * tilt, and a one-time feed out of the till when its .reveal turns visible.
- * steps(), because a till prints line by line. */
-.receipt-stamp {
-    filter: drop-shadow(7px 7px 0 var(--ink));
-    transform: rotate(-1.4deg);
+.story-panel > :nth-child(2) {
+    transition-delay: 220ms;
 }
-.receipt-print {
-    clip-path: inset(0 0 100% 0);
-}
-.reveal.is-visible .receipt-print {
-    clip-path: none;
-    animation: receipt-print 900ms steps(14, end) backwards;
-}
-@keyframes receipt-print {
-    from {
-        clip-path: inset(0 0 100% 0);
-    }
-    to {
-        clip-path: inset(0 0 0 0);
-    }
+.story-panel > :nth-child(3) {
+    transition-delay: 440ms;
 }
 
-/* hero snake: poke-able. the wrapper takes the click, art stays inert. */
-.snake-poke {
-    cursor: pointer;
+/* ---- languages: a wall of names that fills in like a transcript ---- */
+
+.lang-wall {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.16em 0.72em;
+    margin-top: clamp(30px, 3.6vw, 72px);
+    font-size: clamp(25px, 3.55vw, 80px);
+    font-weight: 700;
+    line-height: 1.24;
+    letter-spacing: -0.025em;
 }
-/* the poke target is a real button now, so it takes keyboard focus. match the
- * ring the other controls use instead of falling back to the ua outline. */
-.snake-poke:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
+.lang-wall > span {
+    white-space: nowrap;
+    transition: opacity 260ms ease calc(var(--i) * 45ms);
+}
+.reveal:not(.is-visible).lang-wall > span {
+    opacity: 0.18;
+}
+.lang-flag {
+    font-size: 0.72em;
+    vertical-align: 0.06em;
+}
+.lang-more {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.045em;
+}
+
+/* ---- pricing ---- */
+
+.pricing-grid {
+    display: grid;
+    gap: 52px;
+}
+/* one sentence, then its punchline. */
+.pricing-grid .heading {
+    max-width: 6em;
+}
+.pricing-notes {
+    display: grid;
+    gap: 30px clamp(28px, 3vw, 72px);
+    margin-top: clamp(30px, 4vw, 80px);
+}
+.pricing-notes h3 {
+    margin: 0 0 0.45em;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(25px, 2.15vw, 46px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+}
+.pricing-notes p {
+    margin: 0;
+    max-width: 30em;
+    font-size: clamp(17px, 1.25vw, 25px);
+    line-height: 1.48;
+    font-weight: 500;
+    color: var(--soft);
+}
+@media (min-width: 640px) {
+    .pricing-notes {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+@media (min-width: 1024px) {
+    .pricing-grid {
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        gap: clamp(48px, 6vw, 150px);
+        align-items: center;
+    }
+}
+
+/* a dark slot with the paper coming out of it. the mouth clips, the paper
+ * slides, in steps, because a till prints line by line. */
+.till {
+    width: min(100%, 680px);
+    justify-self: center;
+    font-size: clamp(14px, 1.08vw, 21px);
+    transform: rotate(-1.6deg);
+}
+.till-slot {
+    height: 1.5em;
+    border-radius: 99px;
+    background: var(--ink);
+}
+.till-mouth {
+    margin: -0.75em clamp(10px, 1.8em, 4%) 0;
+    overflow: hidden;
+}
+.till-paper {
+    transition: transform 1.3s steps(18, end) 150ms;
+}
+.reveal:not(.is-visible) .till-paper {
+    transform: translateY(-100%);
+}
+.receipt {
+    padding: 2.4em clamp(18px, 1.8em, 40px) 2.8em;
+    background: #fff;
+    color: var(--ink);
+    font-family: var(--font-mono);
+}
+.receipt-name {
+    font-family: var(--font-display);
+    font-size: 2em;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    text-align: center;
+}
+.receipt-small {
+    margin: 0.8em 0 1.5em;
+    font-size: max(12px, 0.84em);
+    line-height: 1.5;
+    text-align: center;
+    text-wrap: balance;
+    color: var(--muted);
+}
+.receipt-small:last-child {
+    margin: 1.2em 0 0;
+}
+.receipt-block {
+    padding: 0.9em 0;
+    border-top: 2px dashed color-mix(in srgb, var(--ink) 30%, transparent);
+}
+.receipt-row,
+.receipt-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1em;
+}
+.receipt-row {
+    padding: 0.36em 0;
+}
+.receipt-line {
+    color: var(--muted);
+}
+.receipt-plan {
+    font-size: 1.35em;
+    font-weight: 700;
+}
+/* the total bleeds to the paper's edges, so it reads as the last word. */
+.receipt-total {
+    margin: 0 calc(clamp(18px, 1.8em, 40px) / -1.35);
+    padding: 0.7em calc(clamp(18px, 1.8em, 40px) / 1.35);
+    background: var(--accent-2);
+    font-size: 1.35em;
+    font-weight: 700;
+}
+
+/* ---- the last word ---- */
+
+.final {
+    text-align: center;
+    padding-top: clamp(96px, 11vw, 210px);
+    padding-bottom: calc(var(--pad-top) + 24px);
+}
+.final .eyebrow {
+    margin-bottom: clamp(16px, 2.4vw, 58px);
+}
+.final .lede {
+    margin: clamp(18px, 2vw, 40px) auto clamp(28px, 2.6vw, 52px);
+}
+.final-note {
+    margin-top: 18px;
+    font-size: clamp(15px, 1.1vw, 21px);
+    font-weight: 600;
+}
+
+/* the first s of "sssold?" hops into the gap above the heading. */
+.snake-letter {
+    --hop: 0.72;
+}
+
+/* ---- footer ---- */
+
+.site-footer {
+    padding-top: clamp(56px, 5.5vw, 110px);
+    padding-bottom: clamp(24px, 2.4vw, 44px);
+    font-weight: 500;
+}
+.footer-grid {
+    display: grid;
+    gap: 36px;
+}
+.footer-brand {
+    grid-column: 1 / -1;
+}
+.footer-brand .lockup {
+    font-size: clamp(38px, 4.6vw, 96px);
+}
+.footer-brand p {
+    max-width: 24em;
+    margin: 1em 0 0;
+    font-size: clamp(16px, 1.15vw, 22px);
+    line-height: 1.5;
+    color: var(--soft);
+}
+.footer-grid h3 {
+    margin: 0 0 6px;
+    font-size: clamp(15px, 1.05vw, 20px);
+    font-weight: 600;
+    color: var(--accent-2);
+}
+.footer-grid ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+@media (min-width: 340px) {
+    .footer-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+@media (min-width: 1024px) {
+    .footer-grid {
+        grid-template-columns: 2.6fr 1fr 1fr;
+    }
+    .footer-brand {
+        grid-column: auto;
+    }
+}
+.footer-link {
+    /* the padding is the touch target; the list has no gap of its own. */
+    display: inline-block;
+    padding: 7px 0;
+    color: #fff;
+    font-size: clamp(16px, 1.15vw, 22px);
+    text-decoration: underline transparent 2px;
+    text-underline-offset: 5px;
+    transition:
+        color 140ms ease,
+        text-decoration-color 140ms ease;
+}
+.footer-link:hover,
+.footer-link:focus-visible {
+    color: var(--accent-2);
+    text-decoration-color: currentColor;
+}
+@media (max-width: 640px) {
+    .footer-link {
+        padding: 10px 24px 10px 0;
+    }
+}
+.footer-end {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: clamp(36px, 4vw, 80px);
+    font-size: 14px;
+    color: var(--soft);
+}
+
+/* reduced motion: everything is simply there. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0s !important;
+    }
 }

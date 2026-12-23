@@ -10,7 +10,7 @@ const HEIGHTS = [4, 9, 14, 6, 12, 18, 10, 5, 8, 14, 7, 11, 16, 9, 5, 12, 8, 13, 
 export function VoiceWaveform({
     width = 120,
     height = 20,
-    color = "white",
+    color = "currentColor",
     bars = 20,
     className,
 }: {

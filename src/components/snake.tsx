@@ -90,7 +90,7 @@ export function SnakeIcon({
     variant = "blue",
     bg,
 }: {
-    size?: number;
+    size?: number | string;
     variant?: ProductVariant;
     bg?: string;
 }) {
@@ -112,7 +112,7 @@ export function SnakeAvatar({
     variant = "blue",
     reply,
 }: {
-    size?: number;
+    size?: number | string;
     variant?: ProductVariant;
     reply: string;
 }) {
@@ -154,7 +154,7 @@ export function SnakeAvatar({
     );
 }
 
-function disc(size: number, bg = "var(--ink)"): CSSProperties {
+function disc(size: number | string, bg = "var(--ink)"): CSSProperties {
     return {
         width: size,
         height: size,

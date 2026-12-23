@@ -6,7 +6,7 @@ import { displayFace } from "@/components/landing/styles";
  */
 type Props = {
     name?: string;
-    size?: number;
+    size?: number | string;
     color?: string;
     accent?: string;
 };

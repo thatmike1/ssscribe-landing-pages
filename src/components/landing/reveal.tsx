@@ -1,22 +1,12 @@
 import { useEffect, useRef } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 /**
- * fade-and-rise wrapper. adds .is-visible once when the element enters the
- * viewport; css owns the transition. delay staggers siblings. reduced-motion
- * users get an instant transition via the global media-query override.
+ * marks a block `.is-visible` once, when it scrolls in. it has no motion of its
+ * own: each section decides in css what arriving means for it (languages get
+ * transcribed, the receipt prints, the steps pop up in order).
  */
-export function Reveal({
-    children,
-    delay = 0,
-    style,
-    className,
-}: {
-    children: ReactNode;
-    delay?: number;
-    style?: CSSProperties;
-    className?: string;
-}) {
+export function Reveal({ children, className }: { children: ReactNode; className?: string }) {
     const ref = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -36,11 +26,7 @@ export function Reveal({
     }, []);
 
     return (
-        <div
-            ref={ref}
-            className={["reveal", className].filter(Boolean).join(" ")}
-            style={{ transitionDelay: delay ? `${delay}ms` : undefined, ...style }}
-        >
+        <div ref={ref} className={["reveal", className].filter(Boolean).join(" ")}>
             {children}
         </div>
     );

@@ -77,7 +77,22 @@ components:
     padding: "40px 32px"
 ---
 
-# design system: ssscribe
+# messscribe today
+
+Use the snake’s colours across the whole page. Yellow opens and closes the
+story. Blue carries the chat demo, ink backs the three steps, pink holds
+the languages and pale blue frames the pricing receipt. Separate surfaces
+with colour and space. Leave the snake free of a frame in the hero.
+
+Round voice bars join each section to the next. Keep text clear of the bars
+at full height. With reduced motion, show the finished layout immediately.
+Follow `src/index.css` for current tokens and `src/components/landing/wave-edge.tsx`
+for interaction.
+
+# original design brief (archived)
+
+The front matter, DESIGN.json and the sections below describe the previous
+version. Its ink borders, shadows and layout rules are historical.
 
 ## 1. Overview
 

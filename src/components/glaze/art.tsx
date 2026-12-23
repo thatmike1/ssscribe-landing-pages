@@ -72,8 +72,7 @@ function Reactions() {
     return (
         <>
             <g data-part="note">
-                <path d={pill} transform="translate(4 5)" />
-                <path d={pill} fill="white" stroke="var(--ink)" strokeWidth="3.5" />
+                <path d={pill} fill="white" />
                 <g data-part="bars" strokeWidth="5">
                     {heights.map((h, i) => (
                         <path key={i} d={`M${8 * i - 52} ${-h / 2}v${h}`} />
@@ -84,7 +83,7 @@ function Reactions() {
                     <path stroke="var(--accent-strong)" d="M-53 0l7 7 12-15" />
                 </g>
             </g>
-            <g data-part="pop" fill="white" stroke="var(--ink)" strokeWidth="3.5">
+            <g data-part="pop">
                 <path d="M0 -22Q3 -3 17 0Q3 3 0 22Q-3 3 -17 0Q-3 -3 0 -22Z" />
                 <path d="M34 14Q36 24 44 26Q36 28 34 39Q32 28 24 26Q32 24 34 14Z" />
             </g>

@@ -1,7 +1,7 @@
 import { analyticsEnabled } from "@/lib/analytics";
 import { CONTACT_URL, PRIVACY_URL, SECTION_LINKS, SOURCE_URL, TERMS_URL } from "@/lib/site";
 import { BrandLockup } from "./brand-lockup";
-import { labelStyle } from "./styles";
+import { Section } from "./primitives";
 import type { ProductConfig } from "./types";
 
 /**
@@ -24,120 +24,49 @@ const FOOTER_COLUMNS = [
 
 export function SiteFooter({ product }: { product: ProductConfig }) {
     return (
-        <footer
-            style={{
-                padding: "var(--pad-y-sm) var(--pad-x) clamp(24px, 4vw, 32px)",
-                background: "var(--ink)",
-                color: "var(--bg)",
-            }}
-        >
-            <div
-                className="footer-grid"
-                style={{
-                    paddingBottom: 28,
-                    borderBottom: "1px solid rgba(255,255,255,0.15)",
-                }}
-            >
-                <div>
-                    <div style={{ marginBottom: 12 }}>
-                        <BrandLockup
-                            product={product}
-                            color="var(--bg)"
-                            iconBg="var(--bg)"
-                            size={22}
-                        />
-                    </div>
-                    <div
-                        style={{
-                            fontSize: 13,
-                            color: "rgba(255,255,255,0.6)",
-                            fontWeight: 500,
-                            maxWidth: 280,
-                            lineHeight: 1.5,
-                        }}
-                    >
-                        voice notes, readable. made by one person who got too many of them.
-                    </div>
+        <Section as="footer" ground="ink" wave={{ level: 0.13, seed: 3.3 }} className="site-footer">
+            <div className="footer-grid">
+                <div className="footer-brand">
+                    <BrandLockup product={product} color="#fff" iconBg="#fff" />
+                    <p>voice notes, readable. made by one person who got too many of them.</p>
                     {/*
                      * the site's own analytics, as opposed to the bot's data, which the
-                     * linked privacy page covers. gated on the same key as the analytics themselves — a build
-                     * without one collects nothing, so it must not say otherwise.
+                     * linked privacy page covers. gated on the same key as the analytics
+                     * themselves: a build without one collects nothing, so it must not say
+                     * otherwise.
                      */}
                     {analyticsEnabled && (
-                        <div
-                            style={{
-                                marginTop: 10,
-                                fontSize: 13,
-                                color: "rgba(255,255,255,0.6)",
-                                fontWeight: 500,
-                                maxWidth: 280,
-                                lineHeight: 1.5,
-                            }}
-                        >
+                        <p>
                             anonymous usage analytics via posthog eu — no cookies, no session
                             recording.
-                        </div>
+                        </p>
                     )}
                 </div>
                 {FOOTER_COLUMNS.map(({ heading, links }) => (
                     <div key={heading}>
-                        <h3
-                            style={{
-                                ...labelStyle,
-                                fontSize: 11,
-                                color: "var(--accent)",
-                                margin: "0 0 8px",
-                            }}
-                        >
-                            {heading}
-                        </h3>
-                        <ul
-                            style={{
-                                listStyle: "none",
-                                padding: 0,
-                                margin: 0,
-                                display: "flex",
-                                flexDirection: "column",
-                            }}
-                        >
-                            {links.map(({ label, href }) => {
-                                const external = /^https?:/.test(href);
-                                return (
-                                    <li key={href}>
-                                        <a
-                                            className="footer-link"
-                                            href={href}
-                                            {...(external
-                                                ? { target: "_blank", rel: "noopener noreferrer" }
-                                                : null)}
-                                            style={{
-                                                fontSize: 14,
-                                                fontWeight: 500,
-                                            }}
-                                        >
-                                            {label}
-                                        </a>
-                                    </li>
-                                );
-                            })}
+                        <h3>{heading}</h3>
+                        <ul>
+                            {links.map(({ label, href }) => (
+                                <li key={href}>
+                                    <a
+                                        className="footer-link"
+                                        href={href}
+                                        {...(/^https?:/.test(href)
+                                            ? { target: "_blank", rel: "noopener noreferrer" }
+                                            : null)}
+                                    >
+                                        {label}
+                                    </a>
+                                </li>
+                            ))}
                         </ul>
                     </div>
                 ))}
             </div>
-            <div
-                style={{
-                    paddingTop: 20,
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    fontSize: 12,
-                    color: "rgba(255,255,255,0.5)",
-                    fontFamily: "var(--font-mono)",
-                }}
-            >
+            <div className="footer-end">
                 <div>© 2026 {product.name} · ssstill hissing</div>
                 <div>v3.0</div>
             </div>
-        </footer>
+        </Section>
     );
 }
