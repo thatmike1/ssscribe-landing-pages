@@ -1,4 +1,5 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
+import type { CSSProperties } from "react";
 import type { ProductVariant } from "./landing/types";
 import { Glaze } from "./glaze/art";
 
@@ -88,35 +89,81 @@ export function SnakeIcon({
     size = 36,
     variant = "blue",
     bg,
-    reply,
 }: {
     size?: number;
     variant?: ProductVariant;
     bg?: string;
-    reply?: string;
 }) {
     return (
-        <span
-            aria-hidden
-            style={{
-                width: size,
-                height: size,
-                background: bg ?? "var(--ink)",
-                borderRadius: "50%",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                overflow: "hidden",
-                flexShrink: 0,
-            }}
-        >
-            <span
-                key={reply}
-                className={reply ? "snake-reply" : undefined}
-                style={{ width: "92%", height: "92%" }}
-            >
+        <span aria-hidden style={disc(size, bg)}>
+            <span style={{ width: "92%", height: "92%" }}>
                 <Still variant={variant} />
             </span>
         </span>
     );
+}
+
+/**
+ * the chat avatar. it hops whenever `reply` changes. the disc bounces with the
+ * snake inside it, so the reaction reads at this size and nothing is cropped.
+ */
+export function SnakeAvatar({
+    size = 52,
+    variant = "blue",
+    reply,
+}: {
+    size?: number;
+    variant?: ProductVariant;
+    reply: string;
+}) {
+    const discRef = useRef<HTMLSpanElement>(null);
+    const pokeRef = useRef<(() => void) | null>(null);
+    const shown = useRef(reply);
+    useEffect(() => {
+        if (shown.current === reply) return;
+        shown.current = reply;
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        pokeRef.current?.();
+        const bounce = discRef.current?.animate(
+            {
+                transform: [
+                    "none",
+                    "scale(1.06, 0.88)",
+                    "translateY(-5px) scale(1.12) rotate(-7deg)",
+                    "scale(1.08, 0.95) rotate(4deg)",
+                    "none",
+                ],
+                offset: [0, 0.18, 0.48, 0.76, 1],
+                easing: "ease-in-out",
+            },
+            { duration: 760 },
+        );
+        return () => bounce?.cancel();
+    }, [reply]);
+    return (
+        <span ref={discRef} aria-hidden style={disc(size)}>
+            {/* the drawing sits up and left in its square, so nudge it to the middle. */}
+            <span className="snake-avatar">
+                {variant === "blue" ? (
+                    <Glaze hero={false} pokeRef={pokeRef} />
+                ) : (
+                    <Still variant={variant} />
+                )}
+            </span>
+        </span>
+    );
+}
+
+function disc(size: number, bg = "var(--ink)"): CSSProperties {
+    return {
+        width: size,
+        height: size,
+        background: bg,
+        borderRadius: "50%",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        overflow: "hidden",
+        flexShrink: 0,
+    };
 }

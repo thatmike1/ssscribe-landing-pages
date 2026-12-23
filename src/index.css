@@ -117,23 +117,23 @@ body {
     text-wrap: pretty;
 }
 
-/* the avatar nods as the selected language's waveform redraws. */
-@media (prefers-reduced-motion: no-preference) {
-    .is-visible .snake-reply {
-        transform-origin: 50% 70%;
-        animation: snake-reply 640ms ease-in-out;
-    }
+/* the live snake in the chat avatar. small enough, with a short enough hop,
+ * that no frame of its reaction reaches the edge of the disc. */
+.snake-avatar {
+    width: 76%;
+    height: 76%;
+    transform: translate(2%, 3%);
+    --hop: 0.3;
 }
-@keyframes snake-reply {
-    0%,
-    100% {
-        transform: none;
-    }
-    35% {
-        transform: translate(2px, 2px) rotate(14deg) scale(0.94);
-    }
-    68% {
-        transform: translateY(-1px) rotate(-7deg);
+
+/* the first s of "sssold?" hops into the gap under the eyebrow. once the heading
+ * wraps, "okay," sits right above it, so the hop nearly goes. */
+.snake-letter {
+    --hop: 0.72;
+}
+@media (max-width: 350px) {
+    .snake-letter {
+        --hop: 0.12;
     }
 }
 
