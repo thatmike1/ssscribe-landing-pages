@@ -61,22 +61,17 @@ Components use **inline styles** referencing CSS variables (`var(--ink)`, `var(-
 
 ### Snake mascot
 
-Blue is an inline SVG (`src/assets/snake-blue.svg`), injected via `dangerouslySetInnerHTML` in `src/components/snake.tsx` so GSAP can target individual paths (pupils, tongue, body) by their fills. Green still falls back to `public/snake-green.png` until a green vector lands.
+Blue (Glaze) is drawn in `src/components/glaze/art.tsx`. The cubic spine in `geometry.ts` carries the silhouette, belly and highlights through each bend. The whites move inside the eyes, with the head rotation subtracted from the gaze. The spring driver in `motion.ts` keeps each channel's velocity when a poke interrupts another move.
 
-`useSnakeMotion(level)` drives a three-layer transform stack (cursor-tilt → sway → breathe) with three motion levels:
+`src/components/snake.tsx` picks the treatment by size and context.
 
-- `"rich"` — hero only. Breathe + sway + randomized blink + tongue flick + cursor-tracking head tilt + pupil shift.
-- `"calm"` — final CTA (where the snake doubles as the first "s" of "sssold?"). Breathe + sway only.
-- `"static"` — nav/footer/storyboard chips. No motion.
+- `"rich"` plays the silent waveform-to-transcript sequence once in the hero, follows the pointer and dozes after inactivity.
+- `"calm"` glances toward the Messenger link and limits movement to fit the first “s” of “sssold?”. Both sizes respond to clicks and keyboard pokes.
+- `SnakeIcon` uses the small still in `public/snake-blue.svg`, also the favicon. The chat avatar nods when the sample language changes. Green uses `public/snake-green.png`.
 
-`poke` (boolean prop) makes the snake clickable — a quick squash-and-wiggle on a dedicated fourth wrapper layer so it never fights the idle tweens. Used on the hero snake (with the "psst — poke me" sticker) and the CTA snake-letter.
+Each animated SVG pauses offscreen and in hidden tabs. Reduced motion keeps the drawing still and acknowledges pokes with opacity alone.
 
 **GSAP + inline styles gotcha:** components style everything via inline `style` attributes, and `clearProps: "all"` wipes the *entire* style attribute — React does not re-apply it without a re-render. Always clear only what GSAP touched (e.g. `clearProps: "opacity,transform"`).
-
-Blink and tongue paths use `transform-box: fill-box` with `transform-origin: 50% 50% !important` (in `index.css`) so they scale around their own visual centers, not the SVG canvas origin. The `!important` is load-bearing — GSAP otherwise overrides it inline.
-
-IntersectionObserver pauses tweens when the snake is offscreen; visibilitychange pauses when the tab is hidden. `prefers-reduced-motion: reduce` short-circuits the effect entirely.
-
 
 <!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:7510c1e2 -->
 ## Beads Issue Tracker

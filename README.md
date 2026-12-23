@@ -21,7 +21,7 @@ lives in `src/index.css` as `.theme-whatsscribe`; nothing renders it yet.
 - React 19 + TypeScript
 - Vite 6 (SWC)
 - Tailwind v4 — for the `@theme` token bridge and preflight, not utilities
-- GSAP (the snake mascot's idle motion)
+- GSAP for the hero entrance, plus a spring-driven SVG snake
 
 No router — the site is one page and navigation is in-page anchors. No UI library. Layout and visual styling are hand-authored: a small set of
 named layout classes in `src/index.css` (`.hero-grid`, `.story-grid`,

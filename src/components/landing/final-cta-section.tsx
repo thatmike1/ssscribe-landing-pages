@@ -49,8 +49,8 @@ export function FinalCtaSection({ product }: { product: ProductConfig }) {
                                     left: "50%",
                                     top: "50%",
                                     transform: "translate(-50%, -53%)",
-                                    width: "1.32em",
-                                    height: "1.32em",
+                                    width: "1.14em",
+                                    height: "1.14em",
                                 }}
                             >
                                 {/* the poke button's name doubles as the letter

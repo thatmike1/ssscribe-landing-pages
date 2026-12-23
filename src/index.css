@@ -117,18 +117,24 @@ body {
     text-wrap: pretty;
 }
 
-/* snake mascot motion is owned by gsap (see src/components/snake.tsx).
- * css here is just the layout glue that stretches the injected <svg>
- * to fill its host. per-path origins (blink, tongue flick, pupil
- * tracking) are handled in js via gsap's svgOrigin so the pivot is
- * baked into the transform matrix in svg user units. don't add a css
- * transform-origin to these paths — it'll stack with the gsap pivot
- * and double-displace them. */
-.snake-svg-host > svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-    overflow: visible;
+/* the avatar nods as the selected language's waveform redraws. */
+@media (prefers-reduced-motion: no-preference) {
+    .is-visible .snake-reply {
+        transform-origin: 50% 70%;
+        animation: snake-reply 640ms ease-in-out;
+    }
+}
+@keyframes snake-reply {
+    0%,
+    100% {
+        transform: none;
+    }
+    35% {
+        transform: translate(2px, 2px) rotate(14deg) scale(0.94);
+    }
+    68% {
+        transform: translateY(-1px) rotate(-7deg);
+    }
 }
 
 @keyframes typing-dot {

@@ -46,7 +46,7 @@ export function ChatPreview({ app = "messenger" }: { app?: "messenger" | "whatsa
                     borderBottom: "1px solid rgba(0,0,0,0.08)",
                 }}
             >
-                <SnakeIcon size={38} variant={variant} />
+                <SnakeIcon size={38} variant={variant} reply={lang} />
                 <div>
                     <div style={{ fontWeight: 600, fontSize: 14, color: "#1a1a1a" }}>
                         {isWA ? "whatsscribe" : "messscribe"}

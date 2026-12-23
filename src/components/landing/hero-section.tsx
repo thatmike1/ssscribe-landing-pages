@@ -169,8 +169,7 @@ export function HeroSection({ product }: { product: ProductConfig }) {
                                 boxShadow: "12px 12px 0 var(--ink)",
                             }}
                         />
-                        {/* 112% of the yolk — the overhang that reads as intentional
-                  at 1440, now held constant at every width. */}
+                        {/* glaze already leans into the circle. keep its tail just over the edge. */}
                         <div
                             style={{
                                 position: "absolute",
@@ -178,17 +177,20 @@ export function HeroSection({ product }: { product: ProductConfig }) {
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
-                                transform: "rotate(6deg)",
+                                transform: product.variant === "green" ? "rotate(6deg)" : undefined,
                             }}
                         >
-                            <SnakeIdle size="112%" variant={product.variant} />
+                            <SnakeIdle
+                                size={product.variant === "blue" ? "108%" : "112%"}
+                                variant={product.variant}
+                            />
                         </div>
                         {/* the label sits inside the snake's hit box, so without
                   pointer-events:none it swallows the very click it advertises. */}
                         <StickerPill
                             style={{
                                 position: "absolute",
-                                bottom: "6%",
+                                bottom: "min(6%, max(1%, 12% - 29px))",
                                 right: "10%",
                                 padding: "5px 12px",
                                 fontFamily: "var(--font-mono)",
