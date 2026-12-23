@@ -92,16 +92,15 @@ this repo holds all ssscribe landing pages. the domain is ssscribe.app.
 
 ## pricing
 
-not finalized. subscription model and tiers are being planned in the
-messscribe bot repo. no payment integration exists yet.
+two plans, enforced by the messscribe bot repo and billed there through
+stripe. the page quotes the same numbers, in euros:
 
-the landing page should present pricing direction without committing to
-specific numbers that haven't been validated against actual costs.
-illustrative ballpark from the roadmap (subject to change):
+- **free:** 20 minutes of audio a month
+- **pro:** €4 a month for 600 minutes of audio a month, no daily message limit.
+  bought by sending `/pro` in the chat, cancelled with `/cancel`
 
-- free tier: limited daily usage
-- paid tier: ~€4/mo range, higher limits, extra features (translation,
-  speaker diarization, longer audio)
+no refunds for partial months (the bot's `/terms` page says so), so the page
+never offers one. if a number changes in the bot, it changes here too.
 
 ## accessibility & inclusion
 

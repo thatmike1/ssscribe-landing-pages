@@ -185,7 +185,7 @@
       "kind": "card",
       "refersTo": "card-pricing",
       "description": "pricing tier card. ink-bordered, ink-stamped shadow, generous padding.",
-      "html": "<div class=\"ds-card-pricing\"><span class=\"ds-card-eyebrow\">free</span><div class=\"ds-card-price\">$0</div><p class=\"ds-card-desc\">20 min/month of voice transcription</p><button class=\"ds-btn-primary\" style=\"width:100%\">get started</button></div>",
+      "html": "<div class=\"ds-card-pricing\"><span class=\"ds-card-eyebrow\">free</span><div class=\"ds-card-price\">€0</div><p class=\"ds-card-desc\">20 min/month of voice transcription</p><button class=\"ds-btn-primary\" style=\"width:100%\">get started</button></div>",
       "css": ".ds-card-pricing { background: #ffffff; color: #0a1840; padding: 40px 32px; border: 2px solid #0a1840; border-radius: 24px; box-shadow: 6px 6px 0 #0a1840; display: flex; flex-direction: column; gap: 16px; } .ds-card-eyebrow { font-family: 'Space Mono', ui-monospace, monospace; font-size: 0.75rem; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; color: #3b82f6; } .ds-card-price { font-family: 'Bricolage Grotesque', 'Inter', sans-serif; font-size: 3.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.035em; } .ds-card-desc { font-family: 'Inter', system-ui, sans-serif; font-size: 1rem; line-height: 1.5; color: #5d6f9e; }"
     },
     {

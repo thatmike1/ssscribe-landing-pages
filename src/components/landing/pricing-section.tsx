@@ -10,8 +10,8 @@ const FREE_LINES = [
 ] as const;
 
 const PAID_LINES = [
-    ["  priority queue", "incl."],
-    ["  no usage cap", "incl."],
+    ["  600 min audio / mo", "incl."],
+    ["  no daily message limit", "incl."],
     ["  warm fuzzies", "incl."],
 ] as const;
 
@@ -83,7 +83,7 @@ function Receipt() {
             </div>
 
             <div style={{ borderTop: "1px dashed var(--ink)", paddingTop: 14 }}>
-                <ReceiptRow label="free tier" value="$0.00" />
+                <ReceiptRow label="free" value="€0.00" />
                 {FREE_LINES.map(([l, r]) => (
                     <ReceiptRow key={l} label={l} value={r} dim />
                 ))}
@@ -96,7 +96,7 @@ function Receipt() {
                     borderTop: "1px dashed var(--ink)",
                 }}
             >
-                <ReceiptRow label="unlimited" value="$4.00 / mo" big />
+                <ReceiptRow label="pro" value="€4.00 / mo" big />
                 {PAID_LINES.map(([l, r]) => (
                     <ReceiptRow key={l} label={l} value={r} dim />
                 ))}
@@ -114,7 +114,7 @@ function Receipt() {
                 }}
             >
                 <span>your move</span>
-                <span style={{ color: "var(--accent)" }}>$0 — $4</span>
+                <span style={{ color: "var(--accent)" }}>€0 — €4</span>
             </div>
 
             <div
@@ -125,7 +125,7 @@ function Receipt() {
                     color: "var(--muted)",
                 }}
             >
-                * cancel any time · refund mid-month · ssstill cooking
+                * cancel any time, keep the month · ssstill cooking
             </div>
         </div>
     );
@@ -175,7 +175,7 @@ function Commentary() {
                         margin: "0 0 12px",
                     }}
                 >
-                    <span style={{ color: "var(--accent)" }}>$4</span> is the indie price.
+                    <span style={{ color: "var(--accent)" }}>€4</span> is the indie price.
                 </h3>
                 <div
                     style={{
@@ -185,8 +185,8 @@ function Commentary() {
                         fontWeight: 500,
                     }}
                 >
-                    built by one person, priced like a sandwich. unlimited because metering it would
-                    cost more than running it.
+                    built by one person, priced like a sandwich. 600 minutes a month, which is ten
+                    hours of other people talking. send /pro in the chat to get it.
                 </div>
             </div>
         </div>
