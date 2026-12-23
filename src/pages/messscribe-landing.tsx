@@ -2,7 +2,6 @@ import { FinalCtaSection } from "@/components/landing/final-cta-section";
 import { HeroSection } from "@/components/landing/hero-section";
 import { LanguagesSection } from "@/components/landing/languages-section";
 import { LivePreviewSection } from "@/components/landing/live-preview-section";
-import { Marquee } from "@/components/landing/marquee";
 import { PageShell } from "@/components/landing/primitives";
 import { PricingSection } from "@/components/landing/pricing-section";
 import { SiteFooter } from "@/components/landing/site-footer";
@@ -26,7 +25,6 @@ export default function MesscribeLanding() {
             <SiteNav product={MESSSCRIBE} />
             <main>
                 <HeroSection product={MESSSCRIBE} />
-                <Marquee />
                 <LivePreviewSection product={MESSSCRIBE} />
                 <Storyboard app={MESSSCRIBE.app} name={MESSSCRIBE.name} />
                 <LanguagesSection />

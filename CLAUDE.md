@@ -21,7 +21,7 @@ Single-page marketing site for **ssscribe** — voice note transcription bots fo
 
 - `src/pages/messscribe-landing.tsx` — the entire landing page (nav, hero, preview, storyboard, languages, pricing, CTA, footer)
 - `src/index.css` — Tailwind v4 config (`@theme inline`), theme token definitions (`.theme-messscribe`, `.theme-whatsscribe`), fluid spacing tokens, keyframe animations, responsive layout grid classes
-- `src/App.tsx` — router with single route `/`
+- `src/App.tsx` — single page at `/`
 
 ### Theming system
 
@@ -36,7 +36,7 @@ Tailwind v4 bridges these via `@theme inline` tokens (`--color-bg: var(--bg)`, e
 
 ### Styling approach [subject to future changes]
 
-Components use **inline styles** referencing CSS variables (`var(--ink)`, `var(--accent)`), not Tailwind utility classes. The CSS file provides theme tokens and responsive layout classes (`.hero-grid`, `.preview-grid`, `.story-grid`, `.pricing-receipt-grid`). This is intentional — the inline style approach matches the handoff from the design tool.
+Use the shared theme tokens and responsive classes in `src/index.css`. Waveform edges live in `src/components/landing/wave-edge.tsx`.
 
 ### Path alias
 
@@ -47,16 +47,13 @@ Components use **inline styles** referencing CSS variables (`var(--ink)`, `var(-
 **Read PRODUCT.md and DESIGN.md before any design work.** These are the source of truth for brand and visual decisions.
 
 - **PRODUCT.md** — brand register (brand), users, product purpose, brand personality, anti-references, strategic principles
-- **DESIGN.md** — Creative North Star ("The Hissing Zine"), color palette, typography hierarchy, elevation philosophy, component specs, do's and don'ts
-- **DESIGN.json** — sidecar with tonal ramps, shadow/motion/breakpoint tokens, renderable component snippets
+- **DESIGN.md** opens with the current direction. The original brief and DESIGN.json are archived references.
 
-### Non-negotiable design rules
+### Design rules
 
-- **Lowercase always** — all copy, headings, buttons, UI text
-- **Hard shadows only** — `Xpx Ypx 0 color`, never blur or spread, never `rgba(0,0,0,0.1)`
-- **Ink borders** — 1.5-2px `var(--ink)` on every white surface touching the page ground
-- **Neo-brutalist, not brutalist** — hard edges with warmth and playfulness, not anti-design
-- **Snake mascot earns appearances** — deliberate moments (hero, storyboard, CTA), never scattered as decoration
+- Keep the lowercase voice.
+- Separate sections with colour and waveform edges. Leave white surfaces free of ink outlines and offset shadows.
+- Give the snake a role in the hero, chat demo and final invitation.
 - **No sleek SaaS, no glassmorphism, no gradient text**
 
 ### Snake mascot
@@ -72,7 +69,7 @@ Blue (Glaze) is drawn in `src/components/glaze/art.tsx`. The cubic spine in `geo
 
 Each animated SVG pauses offscreen and in hidden tabs. Reduced motion keeps the drawing still and acknowledges pokes with opacity alone.
 
-**GSAP + inline styles gotcha:** components style everything via inline `style` attributes, and `clearProps: "all"` wipes the *entire* style attribute — React does not re-apply it without a re-render. Always clear only what GSAP touched (e.g. `clearProps: "opacity,transform"`).
+**GSAP + inline styles gotcha:** `clearProps: "all"` wipes the *entire* style attribute — React does not re-apply it without a re-render. Always clear only what GSAP touched (e.g. `clearProps: "opacity,transform"`).
 
 <!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:7510c1e2 -->
 ## Beads Issue Tracker

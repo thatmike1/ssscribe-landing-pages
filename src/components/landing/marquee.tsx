@@ -11,11 +11,10 @@ const TOKENS = [
 
 /**
  * how many times the token list repeats inside one half of the track. one list
- * is ~1250px, and the loop only looks endless while a half is wider than the
- * viewport: with a single list, anything past that ran out of ticker and showed
- * bare ink on the right. four covers a 5k-wide window.
+ * is wider than most windows at this type size, but the loop only looks endless
+ * while a half is wider than the viewport. three covers a 5k-wide window.
  */
-const REPEATS = 4;
+const REPEATS = 3;
 
 /**
  * full-bleed ticker strip. two identical halves scroll -50% for a seamless

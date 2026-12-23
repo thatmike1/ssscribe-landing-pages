@@ -5,25 +5,10 @@ import { BrandLockup } from "./brand-lockup";
 import { BrandLink } from "./primitives";
 import type { ProductConfig } from "./types";
 
+/** a white pill that floats over every colour field, so it never needs a ground of its own. */
 export function SiteNav({ product }: { product: ProductConfig }) {
     return (
-        <nav
-            style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 12,
-                padding: "clamp(12px, 3vw, 18px) var(--pad-x)",
-                position: "sticky",
-                top: 0,
-                zIndex: 10,
-                // opaque, not frosted: the page is flat color and zero-blur
-                // offset shadows, and the hard ink border below already
-                // separates the nav from whatever scrolls under it.
-                background: "var(--bg)",
-                borderBottom: "1.5px solid var(--ink)",
-            }}
-        >
+        <nav className="site-nav">
             <BrandLockup product={product} />
             <div className="nav-links">
                 {SECTION_LINKS.map(({ label, href }) => (
